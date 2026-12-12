@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>भवन निर्माण सम्झौता — A4 Template Builder</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter for SaaS UI, Noto Serif Devanagari & Noto Sans Devanagari for authentic Nepali document typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            ui: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+            docSerif: ['Noto Serif Devanagari', 'serif'],
+            docSans: ['Noto Sans Devanagari', 'sans-serif'],
+          },
+          colors: {
+            surface: '#FAFAFA',
+            borderSubtle: '#EAEAEA',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base UI styling */
+    html, body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background-color: #FAFAFA;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle custom scrollbar for Vercel-like feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4D4D8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A1A1AA;
+    }
+
+    /* Authentic A4 Sheet styling */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #111111;
+      box-sizing: border-box;
+      padding: 25mm 24mm 24mm 25mm;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.05);
+      border: 1px solid #EAEAEA;
+      position: relative;
+      transform-origin: top center;
+      font-size: 13.5px;
+      line-height: 1.85;
+    }
+
+    .doc-font-serif .a4-page {
+      font-family: 'Noto Serif Devanagari', serif;
+    }
+
+    .doc-font-sans .a4-page {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    /* Dotted placeholder span inside document */
+    .doc-blank {
+      display: inline-block;
+      border-bottom: 1.25px dotted #222222;
+      padding: 0 6px;
+      text-align: center;
+      line-height: 1.35;
+      vertical-align: baseline;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .doc-blank.is-empty {
+      color: transparent;
+      user-select: none;
+    }
+
+    .doc-blank.is-filled {
+      color: #000000;
+      font-weight: 500;
+      border-bottom: 1px dotted #555555;
+    }
+
+    .doc-blank.highlight-pulse {
+      background-color: #F4F4F5;
+      border-bottom-color: #000000;
+    }
+
+    /* Cover page specific typography */
+    .cover-page {
+      padding: 36mm 28mm 30mm 28mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cover-blank {
+      display: inline-block;
+      border-bottom: 1.5px dotted #111111;
+      text-align: center;
+      line-height: 1.4;
+      padding: 0 8px;
+    }
+
+    /* Print / PDF Export Styles — Ensures exact 3-page A4 print with zero UI chrome */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #preview-scroll-container {
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+
+      #pages-scale-wrapper {
+        transform: none !important;
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+      }
+
+      .a4-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+        height: auto !important;
+        min-height: 297mm !important;
+        overflow: visible !important;
+      }
+
+      .doc-blank.is-filled {
+        border-bottom: 1px dotted #444444 !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-surface text-neutral-900">
+
+  <!-- Top Minimal SaaS Header -->
+  <header class="no-print h-14 bg-white border-b border-borderSubtle px-4 lg:px-6 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3 min-w-0">
+      <!-- Minimal Document Mark -->
+      <div class="w-8 h-8 rounded-md bg-black text-white flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm font-semibold tracking-tight text-neutral-900 truncate">भवन निर्माण सम्झौता</h1>
+        <p class="text-[11px] text-neutral-500 hidden sm:block">A4 Printable Agreement Template • 3 Pages</p>
+      </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="flex items-center gap-2">
+      <!-- Font Toggle -->
+      <button
+        id="btn-toggle-font"
+        type="button"
+        title="फन्ट परिवर्तन गर्नुहोस्"
+        class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-neutral-700 bg-white border border-neutral-200 rounded-md hover:bg-neutral-50 transition-colors"
+      >
+        <span id="font-label">फन्ट: सेरिफ</span>
+      </button>
+
+      <!-- Sample Fill Button -->
+      <button
+        id="btn-fill-sample"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-neutral-700 bg-white border border-neutral-200 rounded-md hover:bg-neutral-50 transition-colors"
+      >
+        <span class="hidden sm:inline">नमुना भर्नुहोस्</span>
+        <span class="sm:hidden">नमुना</span>
+      </button>
+
+      <!-- Reset Button -->
+      <button
+        id="btn-reset-open"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-neutral-600 bg-white border border-neutral-200 rounded-md hover:bg-neutral-50 hover:text-neutral-900 transition-colors"
+      >
+        <span>रिसेट</span>
+      </button>
+
+      <!-- Print / Download PDF Primary CTA -->
+      <button
+        id="btn-print-pdf"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-black rounded-md hover:bg-neutral-800 active:scale-[0.99] transition-all shadow-sm"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>प्रिन्ट / PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile View Switcher (Form vs Preview) -->
+  <div class="no-print lg:hidden bg-white border-b border-borderSubtle px-4 py-2 flex gap-2 shrink-0">
+    <button
+      id="mobile-tab-form"
+      type="button"
+      class="flex-1 py-1.5 text-xs font-medium rounded-md bg-black text-white transition-colors"
+    >
+      विवरण भर्नुहोस् (Form)
+    </button>
+    <button
+      id="mobile-tab-preview"
+      type="button"
+      class="flex-1 py-1.5 text-xs font-medium rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors"
+    >
+      A4 प्रिभ्यू (Preview)
+    </button>
+  </div>
+
+  <!-- Main Workspace: Split Screen -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT PANEL: Minimal SaaS Form Sidebar -->
+    <aside
+      id="editor-sidebar"
+      class="no-print w-full lg:w-[400px] xl:w-[430px] bg-white border-r border-borderSubtle flex flex-col shrink-0 overflow-hidden"
+    >
+      <!-- Sidebar Sub-Tabs -->
+      <div class="px-4 pt-3 pb-2 border-b border-borderSubtle flex items-center gap-1 bg-white shrink-0">
+        <button
+          data-tab="details"
+          class="sidebar-tab flex-1 py-1.5 px-2 text-xs font-medium rounded-md bg-neutral-900 text-white transition-colors"
+        >
+          मुख्य विवरण
+        </button>
+        <button
+          data-tab="clauses"
+          class="sidebar-tab flex-1 py-1.5 px-2 text-xs font-medium rounded-md text-neutral-600 hover:bg-neutral-100 transition-colors"
+        >
+          बुँदाहरू (१–१२+)
+        </button>
+        <button
+          data-tab="extras"
+          class="sidebar-tab flex-1 py-1.5 px-2 text-xs font-medium rounded-md text-neutral-600 hover:bg-neutral-100 transition-colors"
+        >
+          थप / हस्ताक्षर
+        </button>
+      </div>
+
+      <!-- Scrollable Form Content -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+
+        <!-- TAB 1: Main Details Form -->
+        <div id="tab-panel-details" class="space-y-5">
+
+          <!-- Section 1: Company Info -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b border-neutral-100 pb-1.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">१. निर्माण कम्पनीको विवरण</h2>
+              <span class="text-[10px] text-neutral-400">पेज १ र २ मा भरिन्छ</span>
+            </div>
+
+            <div>
+              <label for="input-companyName" class="block text-xs font-medium text-neutral-700 mb-1">
+                कम्पनीको नाम <span class="text-neutral-400 font-normal">(प्रा.लि. बाहेक)</span>
+              </label>
+              <input
+                id="input-companyName"
+                data-field="companyName"
+                type="text"
+                placeholder="जस्तै: सगरमाथा निर्माण सेवा"
+                class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-province" class="block text-xs font-medium text-neutral-700 mb-1">प्रदेश</label>
+                <input
+                  id="input-province"
+                  data-field="province"
+                  type="text"
+                  placeholder="जस्तै: लुम्बिनी"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+              <div>
+                <label for="input-directorName" class="block text-xs font-medium text-neutral-700 mb-1">प्रबन्ध निर्देशकको नाम</label>
+                <input
+                  id="input-directorName"
+                  data-field="directorName"
+                  type="text"
+                  placeholder="जस्तै: राम बहादुर श्रेष्ठ"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-directorCitizenship" class="block text-xs font-medium text-neutral-700 mb-1">निर्देशकको ना.प्र.नं.</label>
+                <input
+                  id="input-directorCitizenship"
+                  data-field="directorCitizenship"
+                  type="text"
+                  placeholder="जस्तै: ३७-०१-७२-००१२३"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+              <div>
+                <label for="input-directorDistrict" class="block text-xs font-medium text-neutral-700 mb-1">जिल्ला (कम्पनी/निर्देशक)</label>
+                <input
+                  id="input-directorDistrict"
+                  data-field="directorDistrict"
+                  type="text"
+                  placeholder="जस्तै: रूपन्देही"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2: Client Info -->
+          <section class="space-y-3 pt-1">
+            <div class="flex items-center justify-between border-b border-neutral-100 pb-1.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">२. ग्राहकको विवरण</h2>
+              <span class="text-[10px] text-neutral-400">पेज १ र २ मा भरिन्छ</span>
+            </div>
+
+            <div>
+              <label for="input-clientName" class="block text-xs font-medium text-neutral-700 mb-1">ग्राहकको पूरा नाम (श्रीमान्/श्रीमती)</label>
+              <input
+                id="input-clientName"
+                data-field="clientName"
+                type="text"
+                placeholder="जस्तै: हरि प्रसाद अधिकारी"
+                class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-clientDistrict" class="block text-xs font-medium text-neutral-700 mb-1">ग्राहकको जिल्ला</label>
+                <input
+                  id="input-clientDistrict"
+                  data-field="clientDistrict"
+                  type="text"
+                  placeholder="जस्तै: रूपन्देही"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+              <div>
+                <label for="input-clientCitizenship" class="block text-xs font-medium text-neutral-700 mb-1">ग्राहकको ना.प्र.नं.</label>
+                <input
+                  id="input-clientCitizenship"
+                  data-field="clientCitizenship"
+                  type="text"
+                  placeholder="जस्तै: ३७-०२-६८-०४५६७"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Construction Site Info -->
+          <section class="space-y-3 pt-1">
+            <div class="flex items-center justify-between border-b border-neutral-100 pb-1.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">३. भवन निर्माण स्थल (बुँदा १)</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-siteDistrict" class="block text-xs font-medium text-neutral-700 mb-1">निर्माण स्थलको जिल्ला</label>
+                <input
+                  id="input-siteDistrict"
+                  data-field="siteDistrict"
+                  type="text"
+                  placeholder="जस्तै: रूपन्देही"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+              <div>
+                <label for="input-sitePlace" class="block text-xs font-medium text-neutral-700 mb-1">ठाउँ / नगरपालिका र वडा</label>
+                <input
+                  id="input-sitePlace"
+                  data-field="sitePlace"
+                  type="text"
+                  placeholder="जस्तै: तिलोत्तमा–२, शंकरनगर"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: Cover Page Extra Lines -->
+          <section class="space-y-3 pt-1">
+            <div class="flex items-center justify-between border-b border-neutral-100 pb-1.5">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">४. कभर पेजको थप लाइन (पेज १)</h2>
+            </div>
+
+            <div>
+              <label for="input-coverLine1" class="block text-xs font-medium text-neutral-700 mb-1">ठेगाना / स्थान लाइन १</label>
+              <input
+                id="input-coverLine1"
+                data-field="coverLine1"
+                type="text"
+                placeholder="जस्तै: तिलोत्तमा–२, शंकरनगर, रूपन्देही"
+                class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              />
+            </div>
+
+            <div>
+              <label for="input-coverLine2" class="block text-xs font-medium text-neutral-700 mb-1">थप विवरण / मिति लाइन २</label>
+              <input
+                id="input-coverLine2"
+                data-field="coverLine2"
+                type="text"
+                placeholder="जस्तै: मिति: २०८३/०८/२६"
+                class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              />
+            </div>
+          </section>
+
+        </div>
+
+        <!-- TAB 2: Edit Default Clauses & Add New Clauses -->
+        <div id="tab-panel-clauses" class="hidden space-y-4">
+          <div class="bg-neutral-50 border border-neutral-200 rounded-md p-3 text-xs text-neutral-600 leading-relaxed">
+            यहाँ सम्झौताका डिफल्ट बुँदाहरू (१ देखि १२) आवश्यक परेमा सम्पादन गर्न वा नयाँ बुँदाहरू थप्न सक्नुहुन्छ।
+          </div>
+
+          <!-- Dynamic List of Clauses -->
+          <div id="clauses-editor-list" class="space-y-3"></div>
+
+          <!-- Add Custom Clause Button -->
+          <button
+            id="btn-add-clause"
+            type="button"
+            class="w-full py-2.5 px-3 text-xs font-medium text-neutral-800 bg-white border border-dashed border-neutral-300 rounded-md hover:border-black hover:bg-neutral-50 transition-colors flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>नयाँ बुँदा थप्नुहोस्</span>
+          </button>
+        </div>
+
+        <!-- TAB 3: Optional Signature & Contact Block -->
+        <div id="tab-panel-extras" class="hidden space-y-5">
+          <div class="bg-neutral-50 border border-neutral-200 rounded-md p-3 text-xs text-neutral-600 leading-relaxed">
+            पेज ३ को अन्त्यमा दुवै पक्षको हस्ताक्षर, सम्पर्क नम्बर र इमेल ठेगाना खण्ड राख्न चाहनुहुन्छ भने तलबाट अन (Enable) गर्नुहोस्।
+          </div>
+
+          <!-- Toggle Switch -->
+          <label class="flex items-center justify-between p-3 bg-white border border-neutral-200 rounded-md cursor-pointer hover:border-neutral-300 transition-colors">
+            <div>
+              <div class="text-xs font-semibold text-neutral-900">हस्ताक्षर र सम्पर्क खण्ड देखाउनुहोस्</div>
+              <div class="text-[11px] text-neutral-500">पेज ३ को तल दुवै पक्षको सहीछाप र सम्पर्क विवरण</div>
+            </div>
+            <input
+              id="toggle-signature"
+              type="checkbox"
+              class="w-4 h-4 accent-black rounded cursor-pointer"
+            />
+          </label>
+
+          <!-- Signature Inputs (shown when toggled on) -->
+          <div id="signature-fields-container" class="space-y-3 hidden">
+            <div>
+              <label for="input-agreementDate" class="block text-xs font-medium text-neutral-700 mb-1">सम्झौता मिति</label>
+              <input
+                id="input-agreementDate"
+                data-field="agreementDate"
+                type="text"
+                placeholder="जस्तै: २०८३/०८/२६"
+                class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-companyPhone" class="block text-xs font-medium text-neutral-700 mb-1">कम्पनीको सम्पर्क नं.</label>
+                <input
+                  id="input-companyPhone"
+                  data-field="companyPhone"
+                  type="text"
+                  placeholder="९८XXXXXXXX"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black"
+                />
+              </div>
+              <div>
+                <label for="input-companyEmail" class="block text-xs font-medium text-neutral-700 mb-1">कम्पनीको इमेल</label>
+                <input
+                  id="input-companyEmail"
+                  data-field="companyEmail"
+                  type="text"
+                  placeholder="info@company.com"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-clientPhone" class="block text-xs font-medium text-neutral-700 mb-1">ग्राहकको सम्पर्क नं.</label>
+                <input
+                  id="input-clientPhone"
+                  data-field="clientPhone"
+                  type="text"
+                  placeholder="९८XXXXXXXX"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black"
+                />
+              </div>
+              <div>
+                <label for="input-clientEmail" class="block text-xs font-medium text-neutral-700 mb-1">ग्राहकको इमेल</label>
+                <input
+                  id="input-clientEmail"
+                  data-field="clientEmail"
+                  type="text"
+                  placeholder="client@email.com"
+                  class="w-full px-3 py-2 text-sm bg-white border border-neutral-200 rounded-md focus:outline-none focus:border-black focus:ring-1 focus:ring-black"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtle Auto-save Status Footer -->
+      <div class="px-4 py-2.5 border-t border-borderSubtle bg-neutral-50/70 flex items-center justify-between text-[11px] text-neutral-500 shrink-0">
+        <span id="autosave-status">अटो-सेभ सक्रिय छ</span>
+        <span>A4 (210 × 297 mm)</span>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Live A4 Document Preview -->
+    <section
+      id="preview-scroll-container"
+      class="hidden lg:flex flex-1 flex-col items-center overflow-y-auto overflow-x-hidden bg-surface p-4 sm:p-8 doc-font-serif"
+    >
+      <!-- Scaled Wrapper for all 3 A4 Pages -->
+      <div id="pages-scale-wrapper" class="flex flex-col items-center gap-7 origin-top">
+
+        <!-- ================= PAGE 1: COVER PAGE ================= -->
+        <article class="a4-page cover-page" id="page-1">
+          <div class="w-full max-w-[150mm] text-center mt-10">
+            <!-- Cover Main Title -->
+            <h2 class="text-[22px] font-normal tracking-wide text-black mb-9">
+              भवन निर्माण सम्झौता
+            </h2>
+
+            <!-- Company Name Line -->
+            <div class="text-[19px] leading-relaxed mb-6 flex items-baseline justify-center flex-wrap gap-x-1">
+              <span
+                class="cover-blank min-w-[115mm]"
+                data-bind="companyName"
+                data-placeholder-width="115mm"
+              ></span>
+              <span class="whitespace-nowrap">प्रा.लि.</span>
+            </div>
+
+            <!-- Connector 'र' -->
+            <div class="text-[19px] my-6">र</div>
+
+            <!-- Client Name Line -->
+            <div class="text-[19px] leading-relaxed mb-7 flex items-baseline justify-center flex-wrap gap-x-2">
+              <span class="whitespace-nowrap">श्रीमान/श्रीमती</span>
+              <span
+                class="cover-blank min-w-[92mm]"
+                data-bind="clientName"
+                data-placeholder-width="92mm"
+              ></span>
+            </div>
+
+            <!-- Extra Cover Line 1 -->
+            <div class="text-[17px] leading-relaxed mb-7 flex justify-center">
+              <span
+                class="cover-blank min-w-[108mm]"
+                data-bind="coverLine1"
+                data-placeholder-width="108mm"
+              ></span>
+            </div>
+
+            <!-- Extra Cover Line 2 -->
+            <div class="text-[17px] leading-relaxed mb-24 flex justify-center">
+              <span
+                class="cover-blank min-w-[102mm]"
+                data-bind="coverLine2"
+                data-placeholder-width="102mm"
+              ></span>
+            </div>
+
+            <!-- Bottom Cover Subtitle -->
+            <div class="text-[22px] font-normal tracking-wide text-black mt-8">
+              सम्झौता
+            </div>
+          </div>
+        </article>
+
+        <!-- ================= PAGE 2: CONTRACT CLAUSES 1 - 7 ================= -->
+        <article class="a4-page" id="page-2">
+          <!-- Title -->
+          <div class="text-center mb-7">
+            <h2 class="inline-block text-[17px] font-semibold border-b-[1.5px] border-black pb-0.5 leading-snug">
+              ठेक्का सम्झौता
+            </h2>
+          </div>
+
+          <!-- Opening Party 1 Paragraph -->
+          <p class="text-justify mb-3.5">
+            यो सम्झौता पत्र
+            <span class="doc-blank min-w-[26mm]" data-bind="province"></span>
+            प्रदेश अन्तर्गत व्यवसाय गर्दै आइरहेको, नेपालको कानुनद्वारा निर्देशित मापदण्डमा रहि सञ्चालित
+            <span class="doc-blank min-w-[52mm]" data-bind="companyName"></span>
+            प्रा.लि. को तर्फबाट प्रतिनिधित्व गरिरहेका प्रबन्ध निर्देशक
+            <span class="doc-blank min-w-[44mm]" data-bind="directorName"></span>
+            ना.प्र.नं.
+            <span class="doc-blank min-w-[34mm]" data-bind="directorCitizenship"></span>,
+            जिल्ला
+            <span class="doc-blank min-w-[30mm]" data-bind="directorDistrict"></span>
+          </p>
+
+          <!-- Connector 'र' -->
+          <p class="my-2.5">र</p>
+
+          <!-- Opening Party 2 Paragraph -->
+          <p class="text-justify mb-4">
+            जिल्ला
+            <span class="doc-blank min-w-[34mm]" data-bind="clientDistrict"></span>
+            ना.प्र.नं.
+            <span class="doc-blank min-w-[28mm]" data-bind="clientCitizenship"></span>
+            श्रीमान्/श्रीमती
+            <span class="doc-blank min-w-[48mm]" data-bind="clientName"></span>
+            (ग्राहक) का बिच आपसी सहमतीमा तयार पारिएको हो ।
+          </p>
+
+          <!-- Intro Recitals -->
+          <p class="text-justify mb-3.5">
+            जहाँ , ग्राहकले यस निर्माण कम्पनी मार्फत सेवा लाभ लिन चाहन्छन् र यो निर्माण कम्पनी निर्धारित शर्त तथा बन्देजहरुको पालनामा रहि यस्तो सेवाहरु प्रदान गर्न चाहन्छ ।
+          </p>
+
+          <p class="text-justify mb-4">
+            सेवा र अन्य शुल्कका सबै कुराहरुमा विचार गरेर दुवै पक्ष निम्नलिखित बुँदाहरुमा सहमत छन्
+          </p>
+
+          <!-- Clauses 1 to 7 rendered dynamically so edits reflect live -->
+          <div id="page-2-clauses" class="space-y-3.5"></div>
+        </article>
+
+        <!-- ================= PAGE 3: CONTRACT CLAUSES 8 - 12+ ================= -->
+        <article class="a4-page" id="page-3">
+          <!-- Clauses 8 to 12+ rendered dynamically -->
+          <div id="page-3-clauses" class="space-y-4"></div>
+
+          <!-- Optional Signature & Contact Block -->
+          <div id="page-3-signature-block" class="hidden mt-12 pt-6 border-t border-neutral-300">
+            <p class="text-[13px] mb-8">
+              माथि उल्लेखित सम्पूर्ण शर्त तथा बन्देजहरुमा दुवै पक्ष सहमत भई मिति
+              <span class="doc-blank min-w-[28mm]" data-bind="agreementDate"></span>
+              मा हस्ताक्षर गरी यो सम्झौता पत्र सम्पन्न गरियो ।
+            </p>
+
+            <div class="grid grid-cols-2 gap-10 text-[12.5px]">
+              <!-- Company Side -->
+              <div class="space-y-1.5">
+                <div class="font-semibold mb-10">निर्माण कम्पनीको तर्फबाट :</div>
+                <div class="border-t border-dotted border-black pt-1.5">
+                  <div>नाम : <span class="font-medium" data-bind-plain="directorName"></span></div>
+                  <div>कम्पनी : <span class="font-medium" data-bind-plain="companyName"></span> प्रा.लि.</div>
+                  <div>सम्पर्क नं. : <span data-bind-plain="companyPhone"></span></div>
+                  <div>इमेल : <span data-bind-plain="companyEmail"></span></div>
+                </div>
+              </div>
+
+              <!-- Client Side -->
+              <div class="space-y-1.5">
+                <div class="font-semibold mb-10">ग्राहकको तर्फबाट :</div>
+                <div class="border-t border-dotted border-black pt-1.5">
+                  <div>नाम : <span class="font-medium" data-bind-plain="clientName"></span></div>
+                  <div>ना.प्र.नं. : <span data-bind-plain="clientCitizenship"></span></div>
+                  <div>सम्पर्क नं. : <span data-bind-plain="clientPhone"></span></div>
+                  <div>इमेल : <span data-bind-plain="clientEmail"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Confirmation Modal for Reset (No browser confirm()) -->
+  <div
+    id="reset-modal"
+    class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-[1px] p-4"
+  >
+    <div class="bg-white border border-neutral-200 rounded-lg max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div>
+        <h3 class="text-sm font-semibold text-neutral-900">सबै विवरण रिसेट गर्ने हो?</h3>
+        <p class="text-xs text-neutral-500 mt-1 leading-relaxed">
+          तपाईंले भर्नुभएको सबै जानकारी खाली हुनेछ र बुँदाहरू डिफल्ट अवस्थामा फर्किनेछन्।
+        </p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          id="btn-reset-cancel"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium text-neutral-700 bg-white border border-neutral-200 rounded-md hover:bg-neutral-50"
+        >
+          रद्द गर्नुहोस्
+        </button>
+        <button
+          id="btn-reset-confirm"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium text-white bg-black rounded-md hover:bg-neutral-800"
+        >
+          हो, रिसेट गर्नुहोस्
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div
+    id="toast-banner"
+    class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-black text-white text-xs font-medium px-3.5 py-2 rounded-md shadow-lg"
+  >
+    सफलतापूर्वक अपडेट भयो
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nepali_construction_agreement_v1';
+
+      // Helper to convert English digits to Nepali digits for newly added clauses
+      function toNepaliDigits(num) {
+        const map = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        return String(num).replace(/\d/g, (d) => map[d]);
+      }
+
+      // Default 12 Clauses matching the exact provided 3-page document
+      function getDefaultClauses() {
+        return [
+          {
+            id: 1,
+            page: 2,
+            title: '(१) सेवाहरु',
+            isClause1Special: true,
+            body: 'ग्राहकले उपलब्ध गराएको डिजाइन र नक्सा अनुसार यस कम्पनीले सम्पूर्ण मापदण्डहरुको पूर्ण पालना गरी ग्राहकको लागि {{siteDistrict}} जिल्लाको {{sitePlace}} ठाउँमा आवासिय भवन निर्माण गर्नुपर्ने छ ।',
+          },
+          {
+            id: 2,
+            page: 2,
+            title: '(२) अवधी/भाका',
+            body: 'सम्झौतामा उल्लेख भए अनुसारको समयसीमा भित्र निर्माण कम्पनीले तोकिएको भवनको निर्माण सम्पन्न गरिसक्नु पर्ने छ ।',
+          },
+          {
+            id: 3,
+            page: 2,
+            title: '(३) भुक्तानी',
+            body: 'सम्झौतामा उल्लेख भए अनुसारको मूल्य उल्लेखित समयसीमा भित्र ग्राहकले यस निर्माण कम्पनीलाई भुक्तानी गर्नुपर्ने छ । निर्माण कम्पनीले तोकेको समय र अथवा सो समय सीमाको १० दिन भित्रमा वा सकभर चाँडै भुक्तानीको तालिका अनुसार भुक्तानी गरिसक्नुपर्ने छ ।',
+          },
+          {
+            id: 4,
+            page: 2,
+            title: '(४) संचार (कुराकानी)को शैली',
+            body: 'जबसम्म एक पक्षद्वारा अर्को पक्षलाई कुनै कुराको लिखितरुपमा सुचित गर्दैन, यस सम्झौताको अन्त्यमा दुवै पक्षको सम्पर्क नम्बर र इमेल ठेगाना नै संचार र कुराकानीको लागि आधार रहनेछ ।',
+          },
+          {
+            id: 5,
+            page: 2,
+            title: '(५) निमार्ण कम्पनीको प्रतिनिधि',
+            body: 'ग्राहकसँग कुराकानी गर्नको लागि यस कम्पनीले एक जना प्रतिनिधि राखेको हुन्छ । संरचना निर्माणको काममा कुनै पनि निर्णय लिन निज व्यक्ति अधिकारप्राप्त हुन्छ । प्रतिनिधिले लिने निर्णय कम्पनीको आधिकारिक निर्णय हुनेछ ।',
+          },
+          {
+            id: 6,
+            page: 2,
+            title: '(६) भाका नागेमा क्षतिपूर्ति',
+            body: 'कथम कदाचित भवन निर्माण सम्पन्न गर्ने समयसीमा नाघेर (बुदा नं. २ अनुसार) तोकिएको समयभित्र भवन निर्माण सकेर हस्तान्तरण गर्न नसकेको खण्डमा कुल ठेक्का मूल्यको ०.०५ % (भ्याट बाहेक) क्षतिपूर्ति स्वरुप दैनिकरुपमा यस कम्पनीले व्यहोर्ने छ । समयभित्र निर्माण सम्पन्न गर्न नसक्दा कम्पनीले दिने क्षतिपूर्ति रकम कुल ठेक्का मूल्यको ५ % सम्म मात्र रहनेछ । तर यस कम्पनीको नियन्त्रण भन्दा बाहिर रहेको परिस्थितीको कारण भवन निर्माण हुने दिलाईमा भने यस कम्पनी जिम्मेवार रहने छैन र यस्तो अवस्थामा समयावधी नाघेकोमा कुनै पनि अतिरिक्त रकम क्षतिपूर्ति वापत प्रदान गरिने छैन ।',
+          },
+          {
+            id: 7,
+            page: 2,
+            title: '(७) मूल्य समायोजन',
+            body: 'ग्राहकको कुनै कारणले वा निर्माण कम्पनीको नियन्त्रणभन्दा बाहिर रहेको परिस्थितीले गर्दा निर्माण परियोजना तीन महिना भन्दा बढि लम्बियो भने निर्माण कम्पनीले मूल्य समायोजनको लागि प्रस्तावना पेश गर्न पाउँछ । दुबै पक्षको आपसी समझदारी र सहमतिमा मूल्य समायोजन गर्न सकिनेछ ।',
+          },
+          {
+            id: 8,
+            page: 3,
+            title: '(८) समयावधी विस्तार',
+            body: 'निर्माण कम्पनीको नियन्त्रणभन्दा बाहिर रहेको परिस्थितीले गर्दा निर्माण परियोजना समयमा नसकिने अवस्था आउँदा (बुदा नं. २ अनुसार) ग्राहकले यस निर्माण कम्पनीलाई थप समय प्रदान गर्नुपर्छ । ठेकेदार कम्पनीको नियन्त्रणभन्दा बाहिरको परिस्थिती भन्नाले तल दिइएका अवस्थाहरु हुन् :',
+            bullets: [
+              'क. ग्राहकको कारणले हुने ढिलाई',
+              'ख. प्राकृतिक प्रकोप/विपत्तिहरु',
+              'ग. अप्रत्याशित घटना/अवरोध',
+              'घ. अन्य सामाजिक तथा कानुनी अड्चन',
+            ],
+          },
+          {
+            id: 9,
+            page: 3,
+            title: '(९) काममा विविधता',
+            body: 'यस सम्झौतामा सहमती भए अनुसार र यसमा समावेश भएको नक्सा अनुसारले मात्र काम सक्ने जिम्मेवारी निर्माण कम्पनीले लिन्छ । यद्यपी अनियन्त्रित परिस्थितीमा ग्राहकले दिने अतिरिक्त शुल्कको आधारमा केहि थप कामहरु ठेकेदार कम्पनीले गर्न सक्छ । अनुमानित परिमाणको गणना अनुसार दुबै पक्ष बिचमा हुने संयुक्त समझदारीमा ग्राहकले दिने अतिरिक्त शुल्कको दर/मूल्य तय हुनेछ ।',
+          },
+          {
+            id: 10,
+            page: 3,
+            title: '(१०) कामको गुणस्तर',
+            body: 'ठेकेदार कम्पनीले व्यवसायिक तवरले सहि नियतले उच्च गुणस्तरको कार्य सम्पन्न गर्ने जिम्मा लिन्छ । ग्राहकले रुचाएको वा आग्रह गरेको निर्माण सामाग्रीको गुणस्तर परिक्षण गर्ने व्यवस्था यस कम्पनीले गर्न सक्छ । यस किसिमको परिक्षणमा हुने खर्चको जिम्मेवारी ग्राहकले लिनुपर्नेछ ।',
+          },
+          {
+            id: 11,
+            page: 3,
+            title: '(११) दोषपूर्ण काम',
+            body: 'काम गर्दै जादा सबै गुणस्तरीय मापदण्ड अनुसार भएको निश्चित नहुन सक्छ । कुनै पनि त्रुटि भएमा यो करार सम्झौता अनुसार हुनेछ । कुनै संरचनाको निर्माणमा त्रुटि भई ग्राहकको इच्छा र आग्रह अनुसार सो काम सच्याउन परेमा, निर्माण सामाग्री थपघट गर्नुपरेमा त्यसमा लाग्ने प्रत्यक्ष अप्रत्यक्ष सबै खर्च निर्माण कम्पनीले व्यहोर्नु पर्नेछ ।',
+          },
+          {
+            id: 12,
+            page: 3,
+            title: '(१२) दाबी र विवाद',
+            body: 'यो सम्झौताको कार्यान्वयनको क्रममा ग्राहक र ठेकेदार कम्पनी बिच अप्रत्याशित विवाद भएमा आपसी समझदारीमा त्यो विवाद सुल्झाउने प्रयत्न गर्नुपर्छ । धेरै पटकको प्रयासमा पनि विवाद नसुल्झिएर चुलिदै गएमा नेपाल मध्यस्तता ऐन २०५५ अनुसार कानुनी उपचार खोजिनेछ । मध्यस्तताको स्थान काठमाडौँ हुनेछ । मुद्दा मामिलामा लाग्ने खर्च दुबै पक्षले बराबर व्यहोर्नु पर्नेछ ।',
+          },
+        ];
+      }
+
+      // Initial empty state
+      function getDefaultState() {
+        return {
+          fields: {
+            companyName: '',
+            province: '',
+            directorName: '',
+            directorCitizenship: '',
+            directorDistrict: '',
+            clientName: '',
+            clientDistrict: '',
+            clientCitizenship: '',
+            siteDistrict: '',
+            sitePlace: '',
+            coverLine1: '',
+            coverLine2: '',
+            agreementDate: '',
+            companyPhone: '',
+            companyEmail: '',
+            clientPhone: '',
+            clientEmail: '',
+          },
+          clauses: getDefaultClauses(),
+          showSignature: false,
+          fontStyle: 'serif', // 'serif' | 'sans'
+        };
+      }
+
+      // Load saved state safely
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = getDefaultState();
+          return {
+            fields: { ...def.fields, ...(parsed.fields || {}) },
+            clauses: Array.isArray(parsed.clauses) && parsed.clauses.length ? parsed.clauses : def.clauses,
+            showSignature: Boolean(parsed.showSignature),
+            fontStyle: parsed.fontStyle === 'sans' ? 'sans' : 'serif',
+          };
+        } catch (err) {
+          console.error('State load error:', err);
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const statusEl = document.getElementById('autosave-status');
+          if (statusEl) {
+            statusEl.textContent = 'सेभ भयो • अटो-सेभ सक्रिय';
+          }
+        } catch (err) {
+          console.error('State save error:', err);
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast-banner');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      // Escape HTML safely for user text
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Render dotted field span HTML for dynamic placeholders inside clauses
+      function renderInlineBlank(fieldKey, minWidth) {
+        const val = (state.fields[fieldKey] || '').trim();
+        const cls = val ? 'doc-blank is-filled' : 'doc-blank is-empty';
+        const content = val ? escapeHTML(val) : '&nbsp;';
+        return `<span class="${cls}" style="min-width:${minWidth};" data-bind="${fieldKey}">${content}</span>`;
+      }
+
+      // Render all bound document fields on Page 1, 2, 3
+      function renderBoundFields() {
+        document.querySelectorAll('[data-bind]').forEach((el) => {
+          const key = el.getAttribute('data-bind');
+          const val = (state.fields[key] || '').trim();
+          if (val) {
+            el.textContent = val;
+            el.classList.remove('is-empty');
+            el.classList.add('is-filled');
+          } else {
+            el.innerHTML = '&nbsp;';
+            el.classList.add('is-empty');
+            el.classList.remove('is-filled');
+          }
+        });
+
+        document.querySelectorAll('[data-bind-plain]').forEach((el) => {
+          const key = el.getAttribute('data-bind-plain');
+          const val = (state.fields[key] || '').trim();
+          el.textContent = val || '........................';
+        });
+      }
+
+      // Render Clauses onto Page 2 (clauses 1-7) and Page 3 (clauses 8+)
+      function renderDocumentClauses() {
+        const p2Container = document.getElementById('page-2-clauses');
+        const p3Container = document.getElementById('page-3-clauses');
+        if (!p2Container || !p3Container) return;
+
+        p2Container.innerHTML = '';
+        p3Container.innerHTML = '';
+
+        state.clauses.forEach((clause) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'clause-item';
+
+          // Clause Title
+          const titleEl = document.createElement('div');
+          titleEl.className = 'mb-1.5 font-medium text-black';
+          titleEl.textContent = clause.title;
+          wrapper.appendChild(titleEl);
+
+          // Clause Body (supports {{siteDistrict}} and {{sitePlace}} live interpolation)
+          const bodyEl = document.createElement('p');
+          bodyEl.className = 'text-justify';
+          let formattedBody = escapeHTML(clause.body).replace(/\n/g, '<br />');
+          formattedBody = formattedBody.replace(
+            /\{\{siteDistrict\}\}/g,
+            renderInlineBlank('siteDistrict', '28mm')
+          );
+          formattedBody = formattedBody.replace(
+            /\{\{sitePlace\}\}/g,
+            renderInlineBlank('sitePlace', '38mm')
+          );
+          bodyEl.innerHTML = formattedBody;
+          wrapper.appendChild(bodyEl);
+
+          // Optional Bullets (like Clause 8: क, ख, ग, घ)
+          if (Array.isArray(clause.bullets) && clause.bullets.length > 0) {
+            const listEl = document.createElement('ul');
+            listEl.className = 'mt-2.5 ml-10 space-y-1.5 list-none';
+            clause.bullets.forEach((b) => {
+              if (!b.trim()) return;
+              const li = document.createElement('li');
+              li.textContent = b;
+              listEl.appendChild(li);
+            });
+            wrapper.appendChild(listEl);
+          }
+
+          if (clause.page === 2) {
+            p2Container.appendChild(wrapper);
+          } else {
+            p3Container.appendChild(wrapper);
+          }
+        });
+      }
+
+      // Render Clauses Editor inside Sidebar Tab 2
+      function renderClausesEditor() {
+        const listEl = document.getElementById('clauses-editor-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        state.clauses.forEach((clause, idx) => {
+          const card = document.createElement('div');
+          card.className = 'border border-neutral-200 rounded-md p-3 bg-white space-y-2';
+
+          const headerRow = document.createElement('div');
+          headerRow.className = 'flex items-center justify-between gap-2';
+
+          const titleInput = document.createElement('input');
+          titleInput.type = 'text';
+          titleInput.value = clause.title;
+          titleInput.className =
+            'flex-1 text-xs font-semibold text-neutral-900 bg-transparent border-b border-transparent focus:border-black focus:outline-none py-0.5';
+          titleInput.addEventListener('input', (e) => {
+            state.clauses[idx].title = e.target.value;
+            renderDocumentClauses();
+            saveState();
+          });
+          headerRow.appendChild(titleInput);
+
+          // Only allow removing custom added clauses (id > 12)
+          if (clause.id > 12) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = 'हटाउनुहोस्';
+            delBtn.className = 'text-[11px] text-neutral-400 hover:text-red-600 transition-colors';
+            delBtn.addEventListener('click', () => {
+              state.clauses.splice(idx, 1);
+              renderClausesEditor();
+              renderDocumentClauses();
+              saveState();
+              showToast('थप बुँदा हटाइयो');
+            });
+            headerRow.appendChild(delBtn);
+          }
+
+          card.appendChild(headerRow);
+
+          const bodyTextarea = document.createElement('textarea');
+          bodyTextarea.rows = 3;
+          bodyTextarea.value = clause.body;
+          bodyTextarea.className =
+            'w-full text-xs text-neutral-700 bg-neutral-50 border border-neutral-200 rounded p-2 focus:bg-white focus:outline-none focus:border-black leading-relaxed resize-y';
+          bodyTextarea.addEventListener('input', (e) => {
+            state.clauses[idx].body = e.target.value;
+            renderDocumentClauses();
+            saveState();
+          });
+          card.appendChild(bodyTextarea);
+
+          // If clause has sub-bullets (Clause 8), let user edit them line-by-line
+          if (Array.isArray(clause.bullets)) {
+            const bulletsLabel = document.createElement('div');
+            bulletsLabel.className = 'text-[11px] font-medium text-neutral-500 pt-1';
+            bulletsLabel.textContent = 'उप-बुँदाहरू (प्रत्येक लाइनमा एक बुँदा):';
+            card.appendChild(bulletsLabel);
+
+            const bulletsArea = document.createElement('textarea');
+            bulletsArea.rows = 4;
+            bulletsArea.value = clause.bullets.join('\n');
+            bulletsArea.className =
+              'w-full text-xs text-neutral-700 bg-neutral-50 border border-neutral-200 rounded p-2 focus:bg-white focus:outline-none focus:border-black leading-relaxed';
+            bulletsArea.addEventListener('input', (e) => {
+              state.clauses[idx].bullets = e.target.value.split('\n');
+              renderDocumentClauses();
+              saveState();
+            });
+            card.appendChild(bulletsArea);
+          }
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // Sync Form Inputs from State
+      function syncInputsFromState() {
+        document.querySelectorAll('[data-field]').forEach((input) => {
+          const key = input.getAttribute('data-field');
+          input.value = state.fields[key] || '';
+        });
+
+        const sigToggle = document.getElementById('toggle-signature');
+        const sigFields = document.getElementById('signature-fields-container');
+        const sigBlock = document.getElementById('page-3-signature-block');
+        if (sigToggle && sigFields && sigBlock) {
+          sigToggle.checked = state.showSignature;
+          sigFields.classList.toggle('hidden', !state.showSignature);
+          sigBlock.classList.toggle('hidden', !state.showSignature);
+        }
+
+        // Apply font class
+        const previewContainer = document.getElementById('preview-scroll-container');
+        const fontLabel = document.getElementById('font-label');
+        if (previewContainer && fontLabel) {
+          if (state.fontStyle === 'sans') {
+            previewContainer.classList.remove('doc-font-serif');
+            previewContainer.classList.add('doc-font-sans');
+            fontLabel.textContent = 'फन्ट: सान्स';
+          } else {
+            previewContainer.classList.remove('doc-font-sans');
+            previewContainer.classList.add('doc-font-serif');
+            fontLabel.textContent = 'फन्ट: सेरिफ';
+          }
+        }
+      }
+
+      // Responsive A4 Preview Scaling (prevents horizontal scroll on any viewport)
+      function updatePreviewScale() {
+        const container = document.getElementById('preview-scroll-container');
+        const wrapper = document.getElementById('pages-scale-wrapper');
+        if (!container || !wrapper) return;
+
+        // If preview is hidden on mobile, skip calculation
+        if (window.getComputedStyle(container).display === 'none') return;
+
+        // 210mm in CSS pixels (at 96dpi, 1mm = 3.7795275591px => 793.7px)
+        const a4WidthPx = 794;
+        const containerPadding = window.innerWidth < 640 ? 32 : 64;
+        const availableWidth = container.clientWidth - containerPadding;
+        const scale = Math.min(1, Math.max(0.32, availableWidth / a4WidthPx));
+
+        wrapper.style.transform = `scale(${scale})`;
+
+        // Adjust wrapper bottom margin so scrolling matches scaled height cleanly
+        const unscaledHeight = wrapper.scrollHeight;
+        const heightDiff = unscaledHeight * (1 - scale);
+        wrapper.style.marginBottom = `-${heightDiff}px`;
+      }
+
+      // Bind all UI Events
+      function bindEvents() {
+        // 1. Live Form Inputs -> Document
+        document.querySelectorAll('[data-field]').forEach((input) => {
+          const key = input.getAttribute('data-field');
+
+          input.addEventListener('input', (e) => {
+            state.fields[key] = e.target.value;
+            renderBoundFields();
+            // Re-render clause 1 if siteDistrict/sitePlace changed
+            if (key === 'siteDistrict' || key === 'sitePlace') {
+              renderDocumentClauses();
+            }
+            saveState();
+          });
+
+          // Subtle highlight pulse on focus so user sees where text goes on A4
+          input.addEventListener('focus', () => {
+            document.querySelectorAll(`[data-bind="${key}"]`).forEach((el) => {
+              el.classList.add('highlight-pulse');
+            });
+          });
+          input.addEventListener('blur', () => {
+            document.querySelectorAll(`[data-bind="${key}"]`).forEach((el) => {
+              el.classList.remove('highlight-pulse');
+            });
+          });
+        });
+
+        // 2. Sidebar Tabs
+        const tabs = document.querySelectorAll('.sidebar-tab');
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-tab');
+            tabs.forEach((t) => {
+              const active = t.getAttribute('data-tab') === target;
+              t.classList.toggle('bg-neutral-900', active);
+              t.classList.toggle('text-white', active);
+              t.classList.toggle('text-neutral-600', !active);
+              t.classList.toggle('hover:bg-neutral-100', !active);
+            });
+
+            document.getElementById('tab-panel-details').classList.toggle('hidden', target !== 'details');
+            document.getElementById('tab-panel-clauses').classList.toggle('hidden', target !== 'clauses');
+            document.getElementById('tab-panel-extras').classList.toggle('hidden', target !== 'extras');
+          });
+        });
+
+        // 3. Add New Custom Clause
+        document.getElementById('btn-add-clause').addEventListener('click', () => {
+          const nextNum = state.clauses.length + 1;
+          state.clauses.push({
+            id: Date.now(),
+            page: 3,
+            title: `(${toNepaliDigits(nextNum)}) थप शर्त`,
+            body: 'यहाँ नयाँ शर्त वा सम्झौताको बुँदा लेख्नुहोस् ।',
+          });
+          renderClausesEditor();
+          renderDocumentClauses();
+          saveState();
+          updatePreviewScale();
+          showToast('नयाँ बुँदा पेज ३ मा थपियो');
+        });
+
+        // 4. Signature Block Toggle
+        document.getElementById('toggle-signature').addEventListener('change', (e) => {
+          state.showSignature = e.target.checked;
+          syncInputsFromState();
+          saveState();
+          updatePreviewScale();
+        });
+
+        // 5. Font Toggle
+        document.getElementById('btn-toggle-font').addEventListener('click', () => {
+          state.fontStyle = state.fontStyle === 'serif' ? 'sans' : 'serif';
+          syncInputsFromState();
+          saveState();
+          showToast(state.fontStyle === 'serif' ? 'सेरिफ फन्ट चयन गरियो' : 'सान्स फन्ट चयन गरियो');
+        });
+
+        // 6. Fill Sample Data
+        document.getElementById('btn-fill-sample').addEventListener('click', () => {
+          state.fields = {
+            companyName: 'सगरमाथा इन्जिनियरिङ एण्ड कन्स्ट्रक्सन',
+            province: 'लुम्बिनी',
+            directorName: 'राम बहादुर श्रेष्ठ',
+            directorCitizenship: '३७-०१-७२-००१२३',
+            directorDistrict: 'रूपन्देही',
+            clientName: 'हरि प्रसाद अधिकारी',
+            clientDistrict: 'रूपन्देही',
+            clientCitizenship: '३७-०२-६८-०४५६७',
+            siteDistrict: 'रूपन्देही',
+            sitePlace: 'तिलोत्तमा–२, शंकरनगर',
+            coverLine1: 'तिलोत्तमा–२, शंकरनगर, रूपन्देही',
+            coverLine2: 'मिति: २०८३/०८/२६',
+            agreementDate: '२०८३/०८/२६',
+            companyPhone: '९८५७०१२३४५',
+            companyEmail: 'info@sagarmathabuilders.com.np',
+            clientPhone: '९८४७०९८७६५',
+            clientEmail: 'hari.adhikari@gmail.com',
+          };
+          syncInputsFromState();
+          renderDocumentClauses();
+          renderBoundFields();
+          saveState();
+          showToast('नमुना विवरण भरियो');
+        });
+
+        // 7. Reset Modal Logic
+        const resetModal = document.getElementById('reset-modal');
+        document.getElementById('btn-reset-open').addEventListener('click', () => {
+          resetModal.classList.remove('hidden');
+          resetModal.classList.add('flex');
+        });
+        document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        });
+        document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+          state = getDefaultState();
+          localStorage.removeItem(STORAGE_KEY);
+          syncInputsFromState();
+          renderClausesEditor();
+          renderDocumentClauses();
+          renderBoundFields();
+          updatePreviewScale();
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+          showToast('टेम्प्लेट रिसेट गरियो');
+        });
+
+        // 8. Print / Download PDF
+        document.getElementById('btn-print-pdf').addEventListener('click', () => {
+          window.print();
+        });
+
+        // 9. Mobile Switcher (Form vs Preview)
+        const mobileTabForm = document.getElementById('mobile-tab-form');
+        const mobileTabPreview = document.getElementById('mobile-tab-preview');
+        const sidebar = document.getElementById('editor-sidebar');
+        const preview = document.getElementById('preview-scroll-container');
+
+        mobileTabForm.addEventListener('click', () => {
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('flex');
+          preview.classList.add('hidden');
+          preview.classList.remove('flex');
+
+          mobileTabForm.className = 'flex-1 py-1.5 text-xs font-medium rounded-md bg-black text-white transition-colors';
+          mobileTabPreview.className = 'flex-1 py-1.5 text-xs font-medium rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors';
+        });
+
+        mobileTabPreview.addEventListener('click', () => {
+          sidebar.classList.add('hidden');
+          sidebar.classList.remove('flex');
+          preview.classList.remove('hidden');
+          preview.classList.add('flex');
+
+          mobileTabPreview.className = 'flex-1 py-1.5 text-xs font-medium rounded-md bg-black text-white transition-colors';
+          mobileTabForm.className = 'flex-1 py-1.5 text-xs font-medium rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors';
+
+          requestAnimationFrame(updatePreviewScale);
+        });
+
+        // 10. Window resize scaling
+        window.addEventListener('resize', updatePreviewScale);
+      }
+
+      // Initialize App
+      function init() {
+        syncInputsFromState();
+        renderClausesEditor();
+        renderDocumentClauses();
+        renderBoundFields();
+        bindEvents();
+        requestAnimationFrame(updatePreviewScale);
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

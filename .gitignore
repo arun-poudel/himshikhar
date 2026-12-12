@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Cloudflare generated
+dist/
+.cloudflare/
+
+# Logs & local env
+*.log
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store

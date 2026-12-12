@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Himshikhar | Butwal Construction Calculator (Dhur / Kattha)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Noto Sans Devanagari Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       HIMSHIKHAR DESIGN SYSTEM TOKENS
+       ========================================================================= */
+    :root {
+      --hs-primary: #0b84d8;
+      --hs-primary-dark: #0769ad;
+      --hs-primary-soft: #eff8ff;
+      --hs-bg: #f6f8fb;
+      --hs-surface: #ffffff;
+      --hs-border: #e2e8f0;
+      --hs-text: #1e293b;
+      --hs-muted: #64748b;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background-color: var(--hs-bg);
+      color: var(--hs-text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* House Preset Cards */
+    .plan-card {
+      background: var(--hs-surface);
+      border: 1.5px solid #e5eaf0;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      transition: all 0.18s ease;
+    }
+    .plan-card:hover {
+      border-color: var(--hs-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(11, 132, 216, 0.12);
+    }
+    .plan-card.active {
+      background: var(--hs-primary);
+      border-color: var(--hs-primary);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(11, 132, 216, 0.28);
+    }
+    .plan-card.active .card-muted {
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .plan-card.active .card-strong {
+      color: #ffffff;
+    }
+    .plan-card.active .card-icon {
+      color: #ffffff;
+    }
+
+    /* Toggle Switch for Nepali Language */
+    .toggle-track {
+      width: 42px;
+      height: 24px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+    }
+    .toggle-track.on {
+      background: var(--hs-primary);
+    }
+    .toggle-thumb {
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease;
+    }
+    .toggle-track.on .toggle-thumb {
+      transform: translateX(18px);
+    }
+
+    /* Custom Radio Styling for Basic / Medium / Premium */
+    .hs-radio {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .hs-radio::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transform: scale(0);
+      transition: transform 0.12s ease-in-out;
+      background-color: var(--hs-primary);
+    }
+    .hs-radio:checked {
+      border-color: var(--hs-primary);
+    }
+    .hs-radio:checked::before {
+      transform: scale(1);
+    }
+
+    /* Donut Segment Hover */
+    .donut-slice {
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      transform-origin: 160px 160px;
+    }
+    .donut-slice:hover {
+      opacity: 0.88;
+    }
+
+    /* Press-and-Hold Feedback for BOQ Material Rows */
+    .boq-hold-target {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .boq-hold-target.holding {
+      transform: scale(0.985);
+      background-color: #e0f2fe;
+      border-radius: 10px;
+    }
+
+    /* Variant Card in Rate Configurator Modal */
+    .variant-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      transition: all 0.15s ease;
+    }
+    .variant-card.selected {
+      border-color: var(--hs-primary);
+      background-color: #f0f9ff;
+      box-shadow: 0 4px 12px rgba(11, 132, 216, 0.1);
+    }
+
+    /* Print Styling */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- =========================================================================
+       TOP HEADER (HIMSHIKHAR BRANDING)
+       ========================================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#0b84d8] text-white flex items-center justify-center shrink-0 shadow-sm">
+          <!-- Custom Himshikhar Mountain + Roof SVG -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19L10.5 6L15 13.5L17.5 10L21 19H3Z" />
+            <path d="M8.5 19V14.5H12.5V19" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-slate-900 text-lg tracking-tight" data-i18n="brandName">Himshikhar</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-[#0b84d8] border border-sky-200">
+              Butwal
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate" data-i18n="brandTagline">Dhur / Kattha House Construction Estimator</p>
+        </div>
+      </div>
+
+      <!-- Tool Tabs (Desktop) -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-view="presets" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0b84d8] text-white shadow-xs cursor-pointer transition">
+          <span data-i18n="navPresets">Dhur Plans</span>
+        </button>
+        <button type="button" data-view="custom" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+          <span data-i18n="navCustom">Custom Dhur / Kattha</span>
+        </button>
+        <button type="button" id="openConverterDesktop" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+          <span data-i18n="navConverter">Unit Converter</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Unit Converter Button -->
+      <button type="button" id="openConverterMobile" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+        <svg class="w-4 h-4 text-[#0b84d8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+          <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+        </svg>
+        <span data-i18n="navConverterShort">Units</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN CONTENT CONTAINER
+       ========================================================================= -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Mobile Mode Tabs -->
+    <div class="flex md:hidden items-center gap-2 no-print">
+      <button type="button" data-view="presets" class="nav-tab flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-[#0b84d8] text-white shadow-xs cursor-pointer text-center">
+        <span data-i18n="navPresets">Dhur Plans</span>
+      </button>
+      <button type="button" data-view="custom" class="nav-tab flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 cursor-pointer text-center">
+        <span data-i18n="navCustom">Custom Dhur / Kattha</span>
+      </button>
+    </div>
+
+    <!-- Title Row + Switch to Nepali Toggle (Matches Screenshot Layout) -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 tracking-tight" data-i18n="pageTitle">
+          Construction Calculator
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="pageSub">
+          Select house land size in Dhur / Kattha and configure quality for each construction material
+        </p>
+      </div>
+
+      <!-- Language Toggle Switch -->
+      <button type="button" id="langSwitchBtn" class="inline-flex items-center gap-2.5 cursor-pointer select-none no-print">
+        <span class="text-xs sm:text-sm font-medium text-slate-700" data-i18n="switchToNepali">Switch to Nepali</span>
+        <span id="langToggleTrack" class="toggle-track">
+          <span class="toggle-thumb"></span>
+        </span>
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         SECTION 1A: 8 CLICKABLE HOUSE PLAN CARDS (CONVERTED TO DHUR)
+         ======================================================================= -->
+    <section id="presetsSection" class="space-y-3 no-print">
+      <div id="presetCardsGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 1B: CUSTOM DHUR / KATTHA INPUT (e.g. 9 Dhur, 10 Dhur, 11 Dhur)
+         ======================================================================= -->
+    <section id="customSection" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-bold text-slate-900" data-i18n="customHeading">Custom Land Size (Butwal / Terai)</h2>
+          <p class="text-xs text-slate-500" data-i18n="customSub">Pick quick Dhur sizes (9, 10, 11 Dhur...) or enter your exact Kattha, Dhur & Floor count</p>
+        </div>
+        <!-- Quick Dhur Chips -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-quick-dhur="8" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-100 hover:text-[#0b84d8] text-slate-700 cursor-pointer">8 Dhur</button>
+          <button type="button" data-quick-dhur="9" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-100 hover:text-[#0b84d8] text-slate-700 cursor-pointer">9 Dhur</button>
+          <button type="button" data-quick-dhur="10" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-100 text-[#0b84d8] cursor-pointer">10 Dhur</button>
+          <button type="button" data-quick-dhur="11" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-100 hover:text-[#0b84d8] text-slate-700 cursor-pointer">11 Dhur</button>
+          <button type="button" data-quick-dhur="15" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-100 hover:text-[#0b84d8] text-slate-700 cursor-pointer">15 Dhur</button>
+          <button type="button" data-quick-dhur="20" class="quick-dhur-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-100 hover:text-[#0b84d8] text-slate-700 cursor-pointer">1 Kattha</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label for="inKattha" class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="lblKattha">Kattha (कठ्ठा)</label>
+          <input id="inKattha" type="number" min="0" max="10" step="0.5" value="0"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+        <div>
+          <label for="inDhur" class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="lblDhur">Dhur (धुर)</label>
+          <input id="inDhur" type="number" min="0" max="100" step="0.5" value="10"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+        <div>
+          <label for="inFloors" class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="lblFloors">Floor / Storey</label>
+          <select id="inFloors"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0b84d8]">
+            <option value="1">1 Floor</option>
+            <option value="1.5">1.5 Floors</option>
+            <option value="2" selected>2 Floors</option>
+            <option value="2.5">2.5 Floors</option>
+            <option value="3">3 Floors</option>
+            <option value="3.5">3.5 Floors</option>
+            <option value="4">4 Floors</option>
+          </select>
+        </div>
+        <div>
+          <label for="inPlinthSqFt" class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="lblBuiltup">Built-up Area / Floor (Sq.Ft)</label>
+          <input id="inPlinthSqFt" type="number" min="400" max="5000" step="50" value="1050"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-600 bg-slate-50 rounded-xl px-4 py-2.5 border border-slate-200/70">
+        <span id="customSummaryText">Land: 10 Dhur (1,823 Sq.Ft) • 2 Floors • Built-up: 1,050 Sq.Ft/floor</span>
+        <span class="font-semibold text-[#0b84d8]">1 Dhur = 182.25 Sq.Ft</span>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2: INTERACTIVE 17-SEGMENT DONUT CHART & LEGEND
+         ======================================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0b84d8]" data-i18n="selectedPlanLabel">Selected Configuration</span>
+          <h2 id="activeBannerTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">
+            9.5 Dhur / 900 Sq. Ft. (2 Floors)
+          </h2>
+        </div>
+
+        <!-- Global Quality Quick-Set Buttons -->
+        <div class="flex items-center gap-2 no-print">
+          <span class="text-xs font-medium text-slate-500" data-i18n="setAllLabel">Set All Quality:</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" data-global-q="basic" class="global-q-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Basic</button>
+            <button type="button" data-global-q="medium" class="global-q-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0b84d8] shadow-xs cursor-pointer">Medium</button>
+            <button type="button" data-global-q="premium" class="global-q-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Premium</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donut Chart + Hover Readout -->
+      <div class="flex flex-col items-center">
+        <div class="relative w-64 h-64 sm:w-80 sm:h-80">
+          <svg id="donutSvg" viewBox="0 0 320 320" class="w-full h-full">
+            <!-- 17 Dynamic SVG Donut Slices -->
+          </svg>
+          <!-- Center Readout -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pointer-events-none">
+            <span id="donutCenterLabel" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Estimate</span>
+            <span id="donutCenterAmount" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">Rs. 93,59,000</span>
+            <span id="donutCenterSub" class="text-xs font-semibold text-[#0b84d8] mt-0.5">93.59 Lakh</span>
+          </div>
+        </div>
+
+        <!-- 17-Item Legend (Matches Screenshot Style) -->
+        <div id="chartLegendGrid" class="w-full mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs sm:text-[13px] text-slate-700">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 3: 17-ITEM CONFIGURABLE BOQ TABLE (PER-ITEM BASIC/MEDIUM/PREMIUM)
+         ======================================================================= -->
+    <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+      <!-- Table Top Bar -->
+      <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900" data-i18n="boqTitle">Material & Work Breakdown (BOQ)</h3>
+          <p class="text-xs text-slate-500" data-i18n="boqSub">Press & hold any material item to configure Basic, Medium & Premium rates</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" id="resetAllRatesBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 cursor-pointer transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span data-i18n="resetAllRatesBtn">Reset Custom Rates</span>
+          </button>
+          <button type="button" id="copyBoqBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span data-i18n="copyBtn">Copy BOQ</span>
+          </button>
+          <button type="button" id="printBoqBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0b84d8] hover:bg-[#0769ad] text-white cursor-pointer transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span data-i18n="printBtn">Print / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Table Header (Blue Bar Matching Screenshot) -->
+      <div class="hidden md:grid grid-cols-12 bg-[#0b84d8] text-white text-xs font-bold uppercase tracking-wider py-3 px-6">
+        <div class="col-span-4" data-i18n="colTitle">Title</div>
+        <div class="col-span-2" data-i18n="colQty">Quantity</div>
+        <div class="col-span-4" data-i18n="colQuality">Quality</div>
+        <div class="col-span-2 text-right" data-i18n="colAmount">Amount</div>
+      </div>
+
+      <!-- Mobile Blue Header -->
+      <div class="flex md:hidden items-center justify-between bg-[#0b84d8] text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4">
+        <span data-i18n="colTitleQty">Material & Quantity</span>
+        <span data-i18n="colAmount">Amount</span>
+      </div>
+
+      <!-- 17 Material Rows -->
+      <div id="boqRowsContainer" class="divide-y divide-slate-200">
+        <!-- Dynamically rendered rows -->
+      </div>
+
+      <!-- Table Footer Total & Disclaimer -->
+      <div class="bg-slate-50 px-4 sm:px-6 py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p class="text-xs text-slate-500 max-w-2xl" data-i18n="disclaimer">
+          Disclaimer: This calculator provides estimated construction costs for Butwal & Terai residential buildings for general reference. Actual prices may vary based on site conditions and local market fluctuations.
+        </p>
+        <div class="text-right shrink-0">
+          <span class="text-xs text-slate-500 block" data-i18n="grandTotalLabel">Grand Total</span>
+          <span id="tableGrandTotal" class="text-lg font-extrabold text-[#0b84d8]">Rs. 93,59,000</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       STICKY BOTTOM TOTAL BAR (Matches Screenshot)
+       ========================================================================= -->
+  <div class="fixed bottom-0 inset-x-0 z-40 bg-[#0b84d8] text-white shadow-[0_-4px_20px_rgba(11,132,216,0.28)] no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="stickyPlanTag" class="hidden sm:inline-block text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-lg truncate">
+          9.5 Dhur / 900 Sq. Ft.
+        </span>
+        <span id="stickyLakhText" class="text-xs sm:text-sm text-sky-100 font-medium truncate">
+          Approx. 93.59 Lakh
+        </span>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="text-sm sm:text-lg font-extrabold tracking-tight">
+          <span data-i18n="totalPrefix">Total:</span> <span id="stickyTotalAmount">Rs. 93,59,000</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       UNIT CONVERTER MODAL (DHUR / KATTHA / AANA / SQ.FT)
+       ========================================================================= -->
+  <div id="converterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900" data-i18n="convTitle">Butwal Land Unit Converter</h3>
+          <p class="text-xs text-slate-500" data-i18n="convSub">Instant conversion between Dhur, Kattha, Aana & Sq.Ft</p>
+        </div>
+        <button id="closeConverterBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="cDhur" class="block text-xs font-semibold text-slate-600 mb-1">Dhur (धुर)</label>
+          <input id="cDhur" type="number" step="0.01" value="9.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+        <div>
+          <label for="cKattha" class="block text-xs font-semibold text-slate-600 mb-1">Kattha (कठ्ठा)</label>
+          <input id="cKattha" type="number" step="0.01" value="0.48" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+        <div>
+          <label for="cAana" class="block text-xs font-semibold text-slate-600 mb-1">Aana (आना)</label>
+          <input id="cAana" type="number" step="0.01" value="5.06" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+        <div>
+          <label for="cSqFt" class="block text-xs font-semibold text-slate-600 mb-1">Sq. Ft (वर्ग फिट)</label>
+          <input id="cSqFt" type="number" step="1" value="1731" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+        </div>
+      </div>
+
+      <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+        <div class="flex justify-between"><span>1 Dhur</span><span class="font-bold">182.25 Sq.Ft</span></div>
+        <div class="flex justify-between"><span>1 Kattha (20 Dhur)</span><span class="font-bold">3,645 Sq.Ft</span></div>
+        <div class="flex justify-between"><span>1 Aana</span><span class="font-bold">342.25 Sq.Ft (~1.88 Dhur)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PRODUCT VARIANT RATE CONFIGURATOR MODAL (LOCALSTORAGE PERSISTENT)
+       ========================================================================= -->
+  <div id="rateConfigModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-lg w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/60">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="rcModalIcon" class="w-11 h-11 rounded-xl bg-[#0b84d8] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <!-- Dynamic SVG Icon -->
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="rcModalTitle" class="text-base font-extrabold text-slate-900 truncate">Cement</h3>
+              <span id="rcCustomPill" class="hidden text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Custom</span>
+            </div>
+            <p id="rcModalSubtitle" class="text-xs text-slate-500 truncate">Configure Basic, Medium & Premium rates</p>
+          </div>
+        </div>
+        <button id="closeRateModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body: 3 E-Commerce Variant Cards -->
+      <div class="p-5 space-y-3.5 overflow-y-auto">
+        <!-- Context Bar -->
+        <div class="flex items-center justify-between text-xs bg-sky-50/80 border border-sky-100 rounded-xl px-3.5 py-2.5 text-slate-700">
+          <span id="rcBasisText" class="font-medium">Pricing per Sack</span>
+          <span id="rcCurrentQtyText" class="font-bold text-[#0b84d8]">Qty: 950 Sacks</span>
+        </div>
+
+        <!-- Variant: Basic -->
+        <div id="rcCardBasic" class="variant-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="rcActiveVariant" value="basic" class="hs-radio rc-variant-radio" />
+              <span class="font-bold text-sm text-slate-800" data-i18n="qBasic">Basic</span>
+              <span class="text-[11px] text-slate-400 font-medium" data-i18n="varBasicTag">Economy</span>
+            </label>
+            <span id="rcSubBasic" class="text-xs font-extrabold text-slate-700">Est: Rs. 7,03,000</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rs.</span>
+              <input id="rcInputBasic" type="number" min="0" step="any"
+                class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+            </div>
+            <span id="rcDefBasic" class="text-[11px] text-slate-500 shrink-0">Default: 740</span>
+          </div>
+        </div>
+
+        <!-- Variant: Medium -->
+        <div id="rcCardMedium" class="variant-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="rcActiveVariant" value="medium" class="hs-radio rc-variant-radio" />
+              <span class="font-bold text-sm text-slate-800" data-i18n="qMedium">Medium</span>
+              <span class="text-[11px] text-[#0b84d8] font-medium" data-i18n="varMediumTag">Standard</span>
+            </label>
+            <span id="rcSubMedium" class="text-xs font-extrabold text-slate-700">Est: Rs. 8,07,500</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rs.</span>
+              <input id="rcInputMedium" type="number" min="0" step="any"
+                class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+            </div>
+            <span id="rcDefMedium" class="text-[11px] text-slate-500 shrink-0">Default: 850</span>
+          </div>
+        </div>
+
+        <!-- Variant: Premium -->
+        <div id="rcCardPremium" class="variant-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="rcActiveVariant" value="premium" class="hs-radio rc-variant-radio" />
+              <span class="font-bold text-sm text-slate-800" data-i18n="qPremium">Premium</span>
+              <span class="text-[11px] text-emerald-600 font-medium" data-i18n="varPremiumTag">Top Grade</span>
+            </label>
+            <span id="rcSubPremium" class="text-xs font-extrabold text-slate-700">Est: Rs. 9,12,000</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rs.</span>
+              <input id="rcInputPremium" type="number" min="0" step="any"
+                class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b84d8]" />
+            </div>
+            <span id="rcDefPremium" class="text-[11px] text-slate-500 shrink-0">Default: 960</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+        <button id="rcResetItemBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer transition">
+          <span data-i18n="resetItemBtn">Reset Default</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="rcCancelBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer transition">
+            <span data-i18n="cancelBtn">Cancel</span>
+          </button>
+          <button id="rcSaveBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0b84d8] hover:bg-[#0769ad] text-white shadow-xs cursor-pointer transition">
+            <span data-i18n="saveRatesBtn">Save Rates</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-16 right-4 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold no-print">
+    <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toastText">Copied to clipboard</span>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. CONSTANTS & HOUSE PRESETS (8 PLANS CONVERTED FROM AANA -> DHUR)
+         ----------------------------------------------------------------------- */
+      const SQFT_PER_DHUR = 182.25;
+      const DHUR_PER_KATTHA = 20;
+      const SQFT_PER_KATTHA = SQFT_PER_DHUR * DHUR_PER_KATTHA;
+      const SQFT_PER_AANA = 342.25;
+
+      // Baseline reference: 9.5 Dhur (5 Aana) / 900 Sq.Ft / 2 Floors => Area Factor = 1800
+      const BASELINE_AREA_FACTOR = 900 * 2;
+      const BASELINE_LAND_DHUR = 9.5;
+
+      const HOUSE_PRESETS = [
+        { id: 'p1', dhur: 7.5, floors: 2.5, builtup: 1000 },
+        { id: 'p2', dhur: 5.5, floors: 1.5, builtup: 800  },
+        { id: 'p3', dhur: 8.5, floors: 3,   builtup: 1850 },
+        { id: 'p4', dhur: 5.5, floors: 1,   builtup: 650  },
+        { id: 'p5', dhur: 9.5, floors: 2,   builtup: 900  }, // Default selected (matches verified Rs. 93,59,000)
+        { id: 'p6', dhur: 7.5, floors: 2.5, builtup: 1650 },
+        { id: 'p7', dhur: 6.5, floors: 2,   builtup: 1200 },
+        { id: 'p8', dhur: 6.5, floors: 2.5, builtup: 1450 }
+      ];
+
+      /* -----------------------------------------------------------------------
+         2. ALL 17 MATERIALS & WORK ITEMS
+            Quantities & Medium rates calibrated to exact verified NepalHomes BOQ
+            for the 9.5 Dhur / 900 Sq.Ft / 2 Floor baseline (Total = Rs. 93,59,000).
+            Each item has independent Basic / Medium / Premium unit rates.
+         ----------------------------------------------------------------------- */
+      const MATERIALS = [
+        {
+          id: 'sand',
+          nameEn: 'Sand',
+          nameNp: 'बालुवा',
+          unitEn: 'Tipper',
+          unitNp: 'टिप',
+          baseQty: 10,
+          scaleType: 'area',
+          roundTo: 1,
+          color: '#c9b199',
+          rates: { basic: 24000, medium: 27000, premium: 31000 }
+        },
+        {
+          id: 'electrical',
+          nameEn: 'Electrical Installation',
+          nameNp: 'बिजुली वायरिङ',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'lumpArea',
+          roundTo: 1,
+          color: '#ef1a0f',
+          rates: { basic: 340000, medium: 450000, premium: 620000 }
+        },
+        {
+          id: 'bricks',
+          nameEn: 'Bricks',
+          nameNp: 'इँटा',
+          unitEn: 'Pcs',
+          unitNp: 'गोटा',
+          baseQty: 40000,
+          scaleType: 'area',
+          roundTo: 500,
+          color: '#7c2d00',
+          rates: { basic: 18, medium: 22, premium: 26 }
+        },
+        {
+          id: 'tiles',
+          nameEn: 'Tiles/Marble',
+          nameNp: 'टायल / मार्बल',
+          unitEn: 'Sq. Ft',
+          unitNp: 'वर्ग फिट',
+          baseQty: 700,
+          scaleType: 'area',
+          roundTo: 25,
+          color: '#77939b',
+          rates: { basic: 950, medium: 1500, premium: 2400 }
+        },
+        {
+          id: 'doors',
+          nameEn: 'Doors',
+          nameNp: 'ढोकाहरू',
+          unitEn: 'Pcs',
+          unitNp: 'वटा',
+          baseQty: 9,
+          scaleType: 'area',
+          roundTo: 1,
+          color: '#b08e6b',
+          rates: { basic: 55000, medium: 85000, premium: 125000 }
+        },
+        {
+          id: 'cement',
+          nameEn: 'Cement',
+          nameNp: 'सिमेन्ट',
+          unitEn: 'Sacks',
+          unitNp: 'बोरा',
+          baseQty: 950,
+          scaleType: 'area',
+          roundTo: 10,
+          color: '#7d6e60',
+          rates: { basic: 740, medium: 850, premium: 960 }
+        },
+        {
+          id: 'waterTank',
+          nameEn: 'Water Tank',
+          nameNp: 'पानी ट्याङ्की',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'fixed',
+          roundTo: 1,
+          color: '#111827',
+          rates: { basic: 135000, medium: 190000, premium: 260000 }
+        },
+        {
+          id: 'upvcWindow',
+          nameEn: 'UPVC Window',
+          nameNp: 'यूपीभीसी झ्याल',
+          unitEn: 'Pcs',
+          unitNp: 'वटा',
+          baseQty: 12,
+          scaleType: 'area',
+          roundTo: 1,
+          color: '#6b7280',
+          rates: { basic: 15000, medium: 20000, premium: 28000 }
+        },
+        {
+          id: 'kitchenCabinet',
+          nameEn: 'Kitchen Cabinet',
+          nameNp: 'किचन क्याबिनेट',
+          unitEn: 'Pc',
+          unitNp: 'सेट',
+          baseQty: 1,
+          scaleType: 'fixed',
+          roundTo: 1,
+          color: '#ea8c2d',
+          rates: { basic: 65000, medium: 90000, premium: 165000 }
+        },
+        {
+          id: 'aggregates',
+          nameEn: 'Pebbles/Aggregates',
+          nameNp: 'गिट्टी',
+          unitEn: 'Tipper',
+          unitNp: 'टिप',
+          baseQty: 7,
+          scaleType: 'area',
+          roundTo: 1,
+          color: '#b5a392',
+          rates: { basic: 24000, medium: 27000, premium: 31000 }
+        },
+        {
+          id: 'compoundWork',
+          nameEn: 'Compound Work',
+          nameNp: 'कम्पाउन्ड काम',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'lumpLand',
+          roundTo: 1,
+          color: '#8ab4df',
+          rates: { basic: 180000, medium: 250000, premium: 360000 }
+        },
+        {
+          id: 'boundaryWall',
+          nameEn: 'Boundary Wall',
+          nameNp: 'कम्पाउन्ड वाल',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'lumpLand',
+          roundTo: 1,
+          color: '#cfd6dc',
+          rates: { basic: 340000, medium: 450000, premium: 600000 }
+        },
+        {
+          id: 'mainGate',
+          nameEn: 'Main Gate',
+          nameNp: 'मेन गेट',
+          unitEn: 'Pc',
+          unitNp: 'वटा',
+          baseQty: 1,
+          scaleType: 'fixed',
+          roundTo: 1,
+          color: '#475569',
+          rates: { basic: 60000, medium: 85000, premium: 135000 }
+        },
+        {
+          id: 'laborCost',
+          nameEn: 'Labor Cost',
+          nameNp: 'ज्याला खर्च',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'lumpArea',
+          roundTo: 1,
+          color: '#a8c2d6',
+          rates: { basic: 1150000, medium: 1400000, premium: 1750000 }
+        },
+        {
+          id: 'paint',
+          nameEn: 'Paint',
+          nameNp: 'रङरोगन (पेन्ट)',
+          unitEn: 'Sq. Ft',
+          unitNp: 'वर्ग फिट',
+          baseQty: 900,
+          scaleType: 'area',
+          roundTo: 50,
+          color: '#ccc99e',
+          rates: { basic: 420, medium: 600, premium: 880 }
+        },
+        {
+          id: 'plumbing',
+          nameEn: 'Plumbing',
+          nameNp: 'प्लम्बिङ',
+          unitEn: 'Whole',
+          unitNp: 'सम्पूर्ण',
+          baseQty: 1,
+          scaleType: 'lumpArea',
+          roundTo: 1,
+          color: '#5a4638',
+          rates: { basic: 115000, medium: 150000, premium: 235000 }
+        },
+        {
+          id: 'rod',
+          nameEn: 'Rod',
+          nameNp: 'छड / डण्डी',
+          unitEn: 'Kg',
+          unitNp: 'केजी',
+          baseQty: 13500,
+          scaleType: 'area',
+          roundTo: 100,
+          color: '#9aa4ad',
+          rates: { basic: 102, medium: 115, premium: 130 }
+        }
+      ];
+
+      /* -----------------------------------------------------------------------
+         3. CUSTOM SVG ICONS FOR ALL 17 MATERIALS (NO EMOJIS)
+         ----------------------------------------------------------------------- */
+      function getMaterialIconSvg(id) {
+        const map = {
+          sand: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6.5-10.5a3 3 0 0 1 5 0L21 19H3z"/><circle cx="12" cy="14.5" r="0.8" fill="currentColor"/><circle cx="9.5" cy="16.5" r="0.8" fill="currentColor"/><circle cx="14.5" cy="16.5" r="0.8" fill="currentColor"/></svg>`,
+          electrical: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>`,
+          bricks: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 9.7h18M3 14.3h18M12 5v4.7M8 9.7v4.6M16 9.7v4.6M12 14.3V19"/></svg>`,
+          tiles: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18M3 7.5h9M12 16.5h9"/></svg>`,
+          doors: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M3 21h18"/><circle cx="14.5" cy="12" r="1" fill="currentColor"/></svg>`,
+          cement: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 7z"/><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/><path d="M9 13h6M10 16h4"/></svg>`,
+          waterTank: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="14" rx="2"/><path d="M9 6V4h6v2"/><path d="M6 10h12M6 14h12M6 17h12"/></svg>`,
+          upvcWindow: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 4v16M4 12h16"/></svg>`,
+          kitchenCabinet: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 10h18M9 10v10M15 10v10M7 7h2M15 7h2"/></svg>`,
+          aggregates: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 4 17 8 15 13 9 13 7 8"/><polygon points="6 14 10 15 9 20 4 19"/><polygon points="14 15 19 14 20 19 15 20"/></svg>`,
+          compoundWork: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-7 9 7"/><path d="M5 10.5V20h14v-9.5"/><path d="M3 20h18"/><path d="M9 20v-5h6v5"/></svg>`,
+          boundaryWall: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v10H3z"/><path d="M3 15h18M8 10v5M16 10v5M12 15v5"/><path d="M4 10V6M12 10V6M20 10V6"/></svg>`,
+          mainGate: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V7a8 8 0 0 1 16 0v13"/><path d="M12 4v16M8 6.5V20M16 6.5V20M4 13h16"/></svg>`,
+          laborCost: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>`,
+          paint: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="14" height="6" rx="1.5"/><path d="M18 6h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-8a1 1 0 0 0-1 1v2"/><rect x="9.5" y="14" width="3" height="7" rx="1"/></svg>`,
+          plumbing: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h10a3 3 0 0 1 3 3v2"/><path d="M4 15h9v1"/><path d="M9 11V7M6 7h6"/><path d="M17 19.5c0 .83-.67 1.5-1.5 1.5S14 20.33 14 19.5 15.5 17 15.5 17s1.5 1.67 1.5 2.5z"/></svg>`,
+          rod: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4M8 20L20 8M4 16L16 4"/><circle cx="7" cy="7" r="1.4"/><circle cx="17" cy="17" r="1.4"/></svg>`
+        };
+        return map[id] || map.bricks;
+      }
+
+      /* -----------------------------------------------------------------------
+         4. I18N (ENGLISH / NEPALI)
+         ----------------------------------------------------------------------- */
+      const I18N = {
+        en: {
+          brandName: 'Himshikhar',
+          brandTagline: 'Dhur / Kattha House Construction Estimator',
+          navPresets: 'Dhur Plans',
+          navCustom: 'Custom Dhur / Kattha',
+          navConverter: 'Unit Converter',
+          navConverterShort: 'Units',
+          pageTitle: 'Construction Calculator',
+          pageSub: 'Select house land size in Dhur / Kattha and configure quality for each construction material',
+          switchToNepali: 'Switch to Nepali',
+          customHeading: 'Custom Land Size (Butwal / Terai)',
+          customSub: 'Pick quick Dhur sizes (9, 10, 11 Dhur...) or enter your exact Kattha, Dhur & Floor count',
+          lblKattha: 'Kattha (कठ्ठा)',
+          lblDhur: 'Dhur (धुर)',
+          lblFloors: 'Floor / Storey',
+          lblBuiltup: 'Built-up Area / Floor (Sq.Ft)',
+          selectedPlanLabel: 'Selected Configuration',
+          setAllLabel: 'Set All Quality:',
+          boqTitle: 'Material & Work Breakdown (BOQ)',
+          boqSub: 'Press & hold any material item to configure Basic, Medium & Premium rates',
+          resetAllRatesBtn: 'Reset Custom Rates',
+          copyBtn: 'Copy BOQ',
+          printBtn: 'Print / PDF',
+          colTitle: 'Title',
+          colQty: 'Quantity',
+          colQuality: 'Quality',
+          colAmount: 'Amount',
+          colTitleQty: 'Material & Quantity',
+          disclaimer: 'Disclaimer: This calculator provides estimated construction costs for Butwal & Terai residential buildings for general reference. Actual prices may vary based on site conditions and local market fluctuations.',
+          grandTotalLabel: 'Grand Total',
+          totalPrefix: 'Total:',
+          convTitle: 'Butwal Land Unit Converter',
+          convSub: 'Instant conversion between Dhur, Kattha, Aana & Sq.Ft',
+          floorLbl: 'FLOOR',
+          builtupLbl: 'BUILTUP AREA',
+          dhurWord: 'Dhur',
+          katthaWord: 'Kattha',
+          floorsWord: 'Floors',
+          qBasic: 'Basic',
+          qMedium: 'Medium',
+          qPremium: 'Premium',
+          varBasicTag: 'Economy',
+          varMediumTag: 'Standard',
+          varPremiumTag: 'Top Grade',
+          resetItemBtn: 'Reset Default',
+          cancelBtn: 'Cancel',
+          saveRatesBtn: 'Save Rates',
+          customBadge: 'Custom',
+          editRateTitle: 'Press & hold to configure rates',
+          ratesSavedMsg: 'Rates updated for this session',
+          ratesResetMsg: 'Default rates restored',
+          allRatesResetMsg: 'All custom rates reset to default',
+          totalEstimate: 'Total Estimate',
+          copiedMsg: 'BOQ estimate copied to clipboard'
+        },
+        np: {
+          brandName: 'हिमशिखर',
+          brandTagline: 'बुटवल • धुर / कठ्ठा घर निर्माण क्याल्कुलेटर',
+          navPresets: 'धुर प्लानहरू',
+          navCustom: 'कस्टम धुर / कठ्ठा',
+          navConverter: 'युनिट कन्भर्टर',
+          navConverterShort: 'युनिट',
+          pageTitle: 'निर्माण लागत क्याल्कुलेटर',
+          pageSub: 'धुर / कठ्ठामा घरको साइज छान्नुहोस् र प्रत्येक सामग्रीको गुणस्तर (Basic / Medium / Premium) तय गर्नुहोस्',
+          switchToNepali: 'Switch to English',
+          customHeading: 'कस्टम जग्गा साइज (बुटवल / तराई)',
+          customSub: '९, १०, ११ धुर जस्ता साइज छान्नुहोस् वा आफ्नो कठ्ठा, धुर र तला प्रविष्ट गर्नुहोस्',
+          lblKattha: 'कठ्ठा',
+          lblDhur: 'धुर',
+          lblFloors: 'तला संख्या',
+          lblBuiltup: 'प्रति तला क्षेत्रफल (वर्ग फिट)',
+          selectedPlanLabel: 'छानिएको घरको विवरण',
+          setAllLabel: 'सबैको गुणस्तर:',
+          boqTitle: 'विस्तृत सामग्री र लागत विवरण (BOQ)',
+          boqSub: 'दररेट परिवर्तन गर्न कुनै पनि सामग्रीलाई लङ प्रेस (Hold) गर्नुहोस्',
+          resetAllRatesBtn: 'पुरानै दर राख्नुहोस्',
+          copyBtn: 'कपी गर्नुहोस्',
+          printBtn: 'प्रिन्ट / पीडीएफ',
+          colTitle: 'सामग्री / शीर्षक',
+          colQty: 'परिमाण',
+          colQuality: 'गुणस्तर',
+          colAmount: 'रकम',
+          colTitleQty: 'सामग्री र परिमाण',
+          disclaimer: 'नोट: यो बुटवल र तराई क्षेत्रका घरहरूका लागि सामान्य अनुमानित लागत हो। स्थानीय बजार भाउ र साइटको अवस्थाअनुसार वास्तविक खर्च फरक पर्न सक्छ।',
+          grandTotalLabel: 'कुल जम्मा',
+          totalPrefix: 'जम्मा:',
+          convTitle: 'जग्गा मापन युनिट कन्भर्टर',
+          convSub: 'धुर, कठ्ठा, आना र वर्ग फिट बीच तुरुन्तै रूपान्तरण गर्नुहोस्',
+          floorLbl: 'तला',
+          builtupLbl: 'निर्माण क्षेत्रफल',
+          dhurWord: 'धुर',
+          katthaWord: 'कठ्ठा',
+          floorsWord: 'तला',
+          qBasic: 'साधारण',
+          qMedium: 'मध्यम',
+          qPremium: 'प्रिमियम',
+          varBasicTag: 'किफायती',
+          varMediumTag: 'स्ट्यान्डर्ड',
+          varPremiumTag: 'उत्कृष्ट',
+          resetItemBtn: 'डिफल्ट राख्नुहोस्',
+          cancelBtn: 'रद्द गर्नुहोस्',
+          saveRatesBtn: 'दर सेभ गर्नुहोस्',
+          customBadge: 'कस्टम',
+          editRateTitle: 'दर कन्फिगर गर्न लङ प्रेस गर्नुहोस्',
+          ratesSavedMsg: 'दररेट सफलतापूर्वक अपडेट भयो',
+          ratesResetMsg: 'डिफल्ट दररेट पुनर्स्थापित भयो',
+          allRatesResetMsg: 'सबै सामग्रीको दररेट डिफल्टमा फर्कियो',
+          totalEstimate: 'कुल अनुमान',
+          copiedMsg: 'लागत विवरण क्लिपबोर्डमा कपी भयो'
+        }
+      };
+
+      /* -----------------------------------------------------------------------
+         5. APPLICATION STATE (IN-MEMORY MVP — NO LOCALSTORAGE)
+         ----------------------------------------------------------------------- */
+      // Snapshot original default rates so users can reset any item or all items
+      const DEFAULT_RATES = {};
+      MATERIALS.forEach((m) => {
+        DEFAULT_RATES[m.id] = { ...m.rates };
+      });
+
+      function isItemCustomized(mat) {
+        const def = DEFAULT_RATES[mat.id];
+        return (
+          mat.rates.basic !== def.basic ||
+          mat.rates.medium !== def.medium ||
+          mat.rates.premium !== def.premium
+        );
+      }
+
+      function hasAnyCustomRates() {
+        return MATERIALS.some((m) => isItemCustomized(m));
+      }
+
+      const state = {
+        lang: 'en',
+        view: 'presets',        // 'presets' | 'custom'
+        selectedPresetId: 'p5', // Default: 9.5 Dhur / 900 Sq.Ft / 2 Floors
+        custom: {
+          kattha: 0,
+          dhur: 10,
+          floors: 2,
+          builtup: 1050
+        },
+        // Independent quality per material ('basic' | 'medium' | 'premium')
+        itemQualities: {},
+        editingItemId: null
+      };
+
+      // Initialize all 17 materials to 'medium'
+      MATERIALS.forEach((m) => {
+        state.itemQualities[m.id] = 'medium';
+      });
+
+      /* -----------------------------------------------------------------------
+         6. FORMATTING HELPERS (SOUTH ASIAN / NEPALI NUMBERING)
+         ----------------------------------------------------------------------- */
+      function formatNepaliNum(n) {
+        const str = Math.round(n).toString();
+        if (str.length <= 3) return str;
+        const last3 = str.slice(-3);
+        const rest = str.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+        return rest + ',' + last3;
+      }
+
+      function formatRs(amount) {
+        return (state.lang === 'np' ? 'रू ' : 'Rs. ') + formatNepaliNum(amount);
+      }
+
+      function formatLakhCrore(amount) {
+        if (amount >= 10000000) {
+          const cr = (amount / 10000000).toFixed(2);
+          return state.lang === 'np' ? `लगभग ${cr} करोड` : `Approx. ${cr} Crore`;
+        }
+        const lakh = (amount / 100000).toFixed(2);
+        return state.lang === 'np' ? `लगभग ${lakh} लाख` : `Approx. ${lakh} Lakh`;
+      }
+
+      function formatLandText(totalDhur) {
+        const t = I18N[state.lang];
+        const kattha = Math.floor(totalDhur / DHUR_PER_KATTHA);
+        const rem = +(totalDhur % DHUR_PER_KATTHA).toFixed(2);
+        if (kattha > 0 && rem > 0) return `${kattha} ${t.katthaWord} ${rem} ${t.dhurWord}`;
+        if (kattha > 0) return `${kattha} ${t.katthaWord}`;
+        return `${rem} ${t.dhurWord}`;
+      }
+
+      /* -----------------------------------------------------------------------
+         7. CALCULATION ENGINE
+         ----------------------------------------------------------------------- */
+      function getActivePlan() {
+        if (state.view === 'presets') {
+          return HOUSE_PRESETS.find((p) => p.id === state.selectedPresetId) || HOUSE_PRESETS[4];
+        }
+        const totalDhur = Math.max(1, (parseFloat(state.custom.kattha) || 0) * DHUR_PER_KATTHA + (parseFloat(state.custom.dhur) || 0));
+        return {
+          dhur: totalDhur,
+          floors: parseFloat(state.custom.floors) || 2,
+          builtup: Math.max(300, parseFloat(state.custom.builtup) || 900)
+        };
+      }
+
+      function computeBOQ() {
+        const plan = getActivePlan();
+        const areaFactor = (plan.builtup * plan.floors) / BASELINE_AREA_FACTOR;
+        const landFactor = Math.sqrt(plan.dhur / BASELINE_LAND_DHUR);
+
+        let grandTotal = 0;
+
+        const rows = MATERIALS.map((mat) => {
+          const quality = state.itemQualities[mat.id] || 'medium';
+          const baseRate = mat.rates[quality];
+
+          let qty = mat.baseQty;
+          let amount = 0;
+
+          if (mat.scaleType === 'area') {
+            const rawQty = mat.baseQty * areaFactor;
+            qty = Math.max(mat.roundTo, Math.round(rawQty / mat.roundTo) * mat.roundTo);
+            amount = qty * baseRate;
+          } else if (mat.scaleType === 'lumpArea') {
+            qty = 1;
+            amount = Math.round((baseRate * areaFactor) / 1000) * 1000;
+          } else if (mat.scaleType === 'lumpLand') {
+            qty = 1;
+            amount = Math.round((baseRate * landFactor) / 1000) * 1000;
+          } else {
+            // Fixed (Water Tank, Kitchen Cabinet, Main Gate)
+            qty = mat.baseQty;
+            amount = qty * baseRate;
+          }
+
+          grandTotal += amount;
+          return {
+            ...mat,
+            quality,
+            qty,
+            amount
+          };
+        });
+
+        return { plan, rows, grandTotal };
+      }
+
+      /* -----------------------------------------------------------------------
+         8. RENDER FUNCTIONS
+         ----------------------------------------------------------------------- */
+      function applyI18n() {
+        const dict = I18N[state.lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        const track = document.getElementById('langToggleTrack');
+        if (state.lang === 'np') track.classList.add('on');
+        else track.classList.remove('on');
+      }
+
+      function renderPresetCards() {
+        const grid = document.getElementById('presetCardsGrid');
+        const t = I18N[state.lang];
+
+        grid.innerHTML = HOUSE_PRESETS.map((p) => {
+          const isActive = p.id === state.selectedPresetId;
+          const landLabel = formatLandText(p.dhur);
+          return `
+            <button type="button" data-preset="${p.id}"
+              class="plan-card ${isActive ? 'active' : ''} text-left p-3.5 sm:p-4 cursor-pointer flex flex-col gap-3">
+              <div class="card-strong font-extrabold text-sm sm:text-base text-slate-800 leading-snug">
+                ${landLabel}/${p.builtup} Sq. Ft.
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center gap-2.5">
+                  <svg class="card-icon w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h2M13 9h2M9 13h2M13 13h2M9 17h6"/>
+                  </svg>
+                  <div class="leading-tight">
+                    <span class="card-muted block text-[10px] font-semibold tracking-wider text-slate-400">${t.floorLbl}</span>
+                    <span class="card-strong text-xs sm:text-sm font-bold text-slate-800">${p.floors}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <svg class="card-icon w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="1"/>
+                    <path d="M4 12h16M12 4v16"/>
+                  </svg>
+                  <div class="leading-tight">
+                    <span class="card-muted block text-[10px] font-semibold tracking-wider text-slate-400">${t.builtupLbl}</span>
+                    <span class="card-strong text-xs sm:text-sm font-bold text-slate-800">${p.builtup} Sq. Ft.</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedPresetId = btn.getAttribute('data-preset');
+            renderPresetCards();
+            renderCalculation();
+          });
+        });
+      }
+
+      /* Build 17-segment SVG Donut Chart with crisp hover interaction */
+      function renderDonut(rows, grandTotal) {
+        const svg = document.getElementById('donutSvg');
+        const legend = document.getElementById('chartLegendGrid');
+        const centerLabel = document.getElementById('donutCenterLabel');
+        const centerAmount = document.getElementById('donutCenterAmount');
+        const centerSub = document.getElementById('donutCenterSub');
+        const t = I18N[state.lang];
+
+        const setDefaultCenter = () => {
+          centerLabel.textContent = t.totalEstimate;
+          centerAmount.textContent = formatRs(grandTotal);
+          centerSub.textContent = formatLakhCrore(grandTotal);
+        };
+        setDefaultCenter();
+
+        const cx = 160;
+        const cy = 160;
+        const outerR = 136;
+        const innerR = 80;
+
+        const polar = (r, angle) => ({
+          x: cx + r * Math.cos(angle),
+          y: cy + r * Math.sin(angle)
+        });
+
+        let currentAngle = -Math.PI / 2;
+        const paths = [];
+
+        rows.forEach((item) => {
+          const share = grandTotal > 0 ? item.amount / grandTotal : 0;
+          if (share <= 0) return;
+
+          const sweep = share * Math.PI * 2;
+          const gap = sweep > 0.045 ? 0.016 : 0;
+          const startA = currentAngle + gap / 2;
+          const endA = currentAngle + sweep - gap / 2;
+          currentAngle += sweep;
+
+          const p1 = polar(outerR, startA);
+          const p2 = polar(outerR, endA);
+          const p3 = polar(innerR, endA);
+          const p4 = polar(innerR, startA);
+          const largeArc = endA - startA > Math.PI ? 1 : 0;
+
+          const d = [
+            `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+            `A ${outerR} ${outerR} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+            `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+            `A ${innerR} ${innerR} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+            'Z'
+          ].join(' ');
+
+          paths.push(`<path d="${d}" fill="${item.color}" class="donut-slice" data-slice-id="${item.id}" />`);
+        });
+
+        svg.innerHTML = paths.join('');
+
+        // Interactive hover / tap readout on donut slices
+        svg.querySelectorAll('.donut-slice').forEach((slice) => {
+          const id = slice.getAttribute('data-slice-id');
+          const item = rows.find((r) => r.id === id);
+          if (!item) return;
+
+          const showItem = () => {
+            const name = state.lang === 'np' ? item.nameNp : item.nameEn;
+            const pct = grandTotal > 0 ? ((item.amount / grandTotal) * 100).toFixed(1) : '0.0';
+            centerLabel.textContent = name;
+            centerAmount.textContent = formatRs(item.amount);
+            centerSub.textContent = `${pct}%`;
+          };
+
+          slice.addEventListener('mouseenter', showItem);
+          slice.addEventListener('click', showItem);
+        });
+
+        svg.onmouseleave = setDefaultCenter;
+
+        // Render 17-item legend
+        legend.innerHTML = rows.map((item) => {
+          const name = state.lang === 'np' ? item.nameNp : item.nameEn;
+          return `
+            <div class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${item.color}"></span>
+              <span>${name} — <strong class="font-semibold text-slate-900">${formatRs(item.amount)}</strong></span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* Render 17-Row Interactive Table with Individual Basic/Medium/Premium Radios + Long-Press Rate Config */
+      function renderBOQRows(rows) {
+        const container = document.getElementById('boqRowsContainer');
+        const t = I18N[state.lang];
+
+        container.innerHTML = rows.map((item) => {
+          const name = state.lang === 'np' ? item.nameNp : item.nameEn;
+          const unit = state.lang === 'np' ? item.unitNp : item.unitEn;
+          const qtyText = `${formatNepaliNum(item.qty)} ${unit}`;
+          const activeRate = item.rates[item.quality];
+          const rateCaption = item.scaleType === 'area'
+            ? `${formatRs(activeRate)} / ${unit}`
+            : `${formatRs(activeRate)} (${state.lang === 'np' ? 'आधार दर' : 'Base'})`;
+          const customized = isItemCustomized(item);
+
+          return `
+            <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-3 px-4 sm:px-6 py-3.5 hover:bg-sky-50/40 transition">
+              <!-- Col 1: Long-Press Material Info (No Side Icon) -->
+              <div class="md:col-span-4 flex items-center justify-between gap-2">
+                <div class="boq-hold-target flex items-center gap-3 min-w-0 flex-1 py-1 -my-1 pr-2 cursor-pointer" data-hold-item="${item.id}" title="${t.editRateTitle}">
+                  <div class="w-10 h-10 rounded-full bg-sky-50 border border-sky-200 text-[#0b84d8] flex items-center justify-center shrink-0">
+                    ${getMaterialIconSvg(item.id)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-slate-800 text-sm truncate">${name}</span>
+                      ${customized ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">${t.customBadge}</span>` : ''}
+                    </div>
+                    <div class="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1.5 truncate">
+                      <span class="md:hidden">${qtyText} •</span>
+                      <span>${rateCaption}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right side on mobile: Amount -->
+                <div class="md:hidden font-extrabold text-slate-900 text-sm shrink-0">
+                  ${formatRs(item.amount)}
+                </div>
+              </div>
+
+              <!-- Col 2: Quantity (Desktop) -->
+              <div class="hidden md:block md:col-span-2 text-sm font-semibold text-slate-700">
+                ${qtyText}
+              </div>
+
+              <!-- Col 3: Quality Radios (Basic / Medium / Premium) -->
+              <div class="md:col-span-4 flex items-center gap-4 sm:gap-5 pt-1 md:pt-0">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-700">
+                  <input type="radio" name="q_${item.id}" value="basic" data-item-id="${item.id}" class="hs-radio item-quality-radio" ${item.quality === 'basic' ? 'checked' : ''} />
+                  <span>${t.qBasic}</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-700">
+                  <input type="radio" name="q_${item.id}" value="medium" data-item-id="${item.id}" class="hs-radio item-quality-radio" ${item.quality === 'medium' ? 'checked' : ''} />
+                  <span>${t.qMedium}</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs sm:text-sm font-medium text-slate-700">
+                  <input type="radio" name="q_${item.id}" value="premium" data-item-id="${item.id}" class="hs-radio item-quality-radio" ${item.quality === 'premium' ? 'checked' : ''} />
+                  <span>${t.qPremium}</span>
+                </label>
+              </div>
+
+              <!-- Col 4: Amount (Desktop) -->
+              <div class="hidden md:block md:col-span-2 text-right font-extrabold text-slate-900 text-sm">
+                ${formatRs(item.amount)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Bind per-row radio change events
+        container.querySelectorAll('.item-quality-radio').forEach((radio) => {
+          radio.addEventListener('change', (e) => {
+            const id = e.target.getAttribute('data-item-id');
+            state.itemQualities[id] = e.target.value;
+            renderCalculation();
+          });
+        });
+
+        // Bind Press-and-Hold (450ms) on Material Title/Icon area
+        container.querySelectorAll('[data-hold-item]').forEach((target) => {
+          const itemId = target.getAttribute('data-hold-item');
+          let holdTimer = null;
+          let startX = 0;
+          let startY = 0;
+
+          const startHold = (e) => {
+            if (e.button && e.button !== 0) return;
+            startX = e.clientX || 0;
+            startY = e.clientY || 0;
+            target.classList.add('holding');
+            holdTimer = setTimeout(() => {
+              holdTimer = null;
+              target.classList.remove('holding');
+              openRateModal(itemId);
+            }, 450);
+          };
+
+          const cancelHold = () => {
+            if (holdTimer) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+            target.classList.remove('holding');
+          };
+
+          target.addEventListener('pointerdown', startHold);
+          target.addEventListener('pointerup', cancelHold);
+          target.addEventListener('pointerleave', cancelHold);
+          target.addEventListener('pointercancel', cancelHold);
+          target.addEventListener('contextmenu', (e) => e.preventDefault());
+          target.addEventListener('pointermove', (e) => {
+            if (!holdTimer) return;
+            if (Math.abs((e.clientX || 0) - startX) > 10 || Math.abs((e.clientY || 0) - startY) > 10) {
+              cancelHold();
+            }
+          });
+        });
+      }
+
+      function renderCalculation() {
+        const { plan, rows, grandTotal } = computeBOQ();
+        const t = I18N[state.lang];
+        const landText = formatLandText(plan.dhur);
+
+        // Toggle "Reset Custom Rates" button visibility
+        const resetAllBtn = document.getElementById('resetAllRatesBtn');
+        if (hasAnyCustomRates()) {
+          resetAllBtn.classList.remove('hidden');
+          resetAllBtn.classList.add('inline-flex');
+        } else {
+          resetAllBtn.classList.add('hidden');
+          resetAllBtn.classList.remove('inline-flex');
+        }
+
+        // Update Active Banner & Sticky Bar
+        document.getElementById('activeBannerTitle').textContent =
+          `${landText} / ${plan.builtup} Sq. Ft. (${plan.floors} ${t.floorsWord})`;
+        document.getElementById('stickyPlanTag').textContent = `${landText} / ${plan.builtup} Sq. Ft.`;
+        document.getElementById('stickyLakhText').textContent = formatLakhCrore(grandTotal);
+        document.getElementById('stickyTotalAmount').textContent = formatRs(grandTotal);
+        document.getElementById('tableGrandTotal').textContent = formatRs(grandTotal);
+
+        // Update Custom Summary Text
+        if (state.view === 'custom') {
+          const sqft = Math.round(plan.dhur * SQFT_PER_DHUR);
+          document.getElementById('customSummaryText').textContent =
+            `${landText} (${formatNepaliNum(sqft)} Sq.Ft) • ${plan.floors} ${t.floorsWord} • ${plan.builtup} Sq.Ft/floor`;
+        }
+
+        renderDonut(rows, grandTotal);
+        renderBOQRows(rows);
+      }
+
+      function renderAll() {
+        applyI18n();
+        renderPresetCards();
+        renderCalculation();
+      }
+
+      /* -----------------------------------------------------------------------
+         9. EVENT LISTENERS
+         ----------------------------------------------------------------------- */
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        clearTimeout(window.__hsToast);
+        window.__hsToast = setTimeout(() => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 2500);
+      }
+
+      // Language Switch
+      document.getElementById('langSwitchBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'np' : 'en';
+        renderAll();
+      });
+
+      // View Switcher (Presets vs Custom Dhur/Kattha)
+      function switchView(view) {
+        state.view = view;
+        document.getElementById('presetsSection').classList.toggle('hidden', view !== 'presets');
+        document.getElementById('customSection').classList.toggle('hidden', view !== 'custom');
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isMatch = btn.getAttribute('data-view') === view;
+          if (isMatch) {
+            btn.classList.add('bg-[#0b84d8]', 'text-white');
+            btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+          } else {
+            btn.classList.remove('bg-[#0b84d8]', 'text-white');
+            btn.classList.add('text-slate-600');
+          }
+        });
+
+        renderCalculation();
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+      });
+
+      // Quick Dhur Chips (8, 9, 10, 11, 15, 20 Dhur)
+      document.querySelectorAll('.quick-dhur-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = parseFloat(btn.getAttribute('data-quick-dhur'));
+          if (d >= 20) {
+            state.custom.kattha = Math.floor(d / 20);
+            state.custom.dhur = d % 20;
+          } else {
+            state.custom.kattha = 0;
+            state.custom.dhur = d;
+          }
+          // Sensible auto plinth area (~58% ground coverage, rounded to 50)
+          state.custom.builtup = Math.max(600, Math.round((d * SQFT_PER_DHUR * 0.58) / 50) * 50);
+
+          document.getElementById('inKattha').value = state.custom.kattha;
+          document.getElementById('inDhur').value = state.custom.dhur;
+          document.getElementById('inPlinthSqFt').value = state.custom.builtup;
+
+          document.querySelectorAll('.quick-dhur-btn').forEach((b) => {
+            b.classList.remove('bg-sky-100', 'text-[#0b84d8]');
+            b.classList.add('bg-slate-100', 'text-slate-700');
+          });
+          btn.classList.add('bg-sky-100', 'text-[#0b84d8]');
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+
+          renderCalculation();
+        });
+      });
+
+      // Custom Inputs
+      document.getElementById('inKattha').addEventListener('input', (e) => {
+        state.custom.kattha = Math.max(0, parseFloat(e.target.value) || 0);
+        renderCalculation();
+      });
+      document.getElementById('inDhur').addEventListener('input', (e) => {
+        state.custom.dhur = Math.max(0, parseFloat(e.target.value) || 0);
+        renderCalculation();
+      });
+      document.getElementById('inFloors').addEventListener('change', (e) => {
+        state.custom.floors = parseFloat(e.target.value) || 2;
+        renderCalculation();
+      });
+      document.getElementById('inPlinthSqFt').addEventListener('input', (e) => {
+        state.custom.builtup = Math.max(300, parseFloat(e.target.value) || 900);
+        renderCalculation();
+      });
+
+      // Global Quality Quick-Set
+      document.querySelectorAll('.global-q-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const q = btn.getAttribute('data-global-q');
+          MATERIALS.forEach((m) => {
+            state.itemQualities[m.id] = q;
+          });
+          document.querySelectorAll('.global-q-btn').forEach((b) => {
+            b.classList.remove('bg-white', 'text-[#0b84d8]', 'shadow-xs');
+            b.classList.add('text-slate-600');
+          });
+          btn.classList.add('bg-white', 'text-[#0b84d8]', 'shadow-xs');
+          btn.classList.remove('text-slate-600');
+          renderCalculation();
+        });
+      });
+
+      // Copy BOQ
+      document.getElementById('copyBoqBtn').addEventListener('click', () => {
+        const { plan, rows, grandTotal } = computeBOQ();
+        const text = [
+          `Himshikhar Construction Estimate (Butwal)`,
+          `Plan: ${formatLandText(plan.dhur)} / ${plan.builtup} Sq.Ft (${plan.floors} Floors)`,
+          `Total Estimate: ${formatRs(grandTotal)} (${formatLakhCrore(grandTotal)})`,
+          `----------------------------------------`,
+          ...rows.map((r) => `${r.nameEn} (${r.quality.toUpperCase()}) — ${formatNepaliNum(r.qty)} ${r.unitEn} : ${formatRs(r.amount)}`)
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(I18N[state.lang].copiedMsg);
+        } catch (err) {
+          showToast('Copy failed');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Print BOQ
+      document.getElementById('printBoqBtn').addEventListener('click', () => window.print());
+
+      /* -----------------------------------------------------------------------
+         10. PRODUCT VARIANT RATE CONFIGURATOR MODAL LOGIC
+         ----------------------------------------------------------------------- */
+      const rateModal = document.getElementById('rateConfigModal');
+      const rcInputBasic = document.getElementById('rcInputBasic');
+      const rcInputMedium = document.getElementById('rcInputMedium');
+      const rcInputPremium = document.getElementById('rcInputPremium');
+
+      function computePreviewAmount(mat, rateVal) {
+        const plan = getActivePlan();
+        const areaFactor = (plan.builtup * plan.floors) / BASELINE_AREA_FACTOR;
+        const landFactor = Math.sqrt(plan.dhur / BASELINE_LAND_DHUR);
+        const safeRate = Math.max(0, parseFloat(rateVal) || 0);
+
+        if (mat.scaleType === 'area') {
+          const rawQty = mat.baseQty * areaFactor;
+          const qty = Math.max(mat.roundTo, Math.round(rawQty / mat.roundTo) * mat.roundTo);
+          return { qty, amount: qty * safeRate };
+        }
+        if (mat.scaleType === 'lumpArea') {
+          return { qty: 1, amount: Math.round((safeRate * areaFactor) / 1000) * 1000 };
+        }
+        if (mat.scaleType === 'lumpLand') {
+          return { qty: 1, amount: Math.round((safeRate * landFactor) / 1000) * 1000 };
+        }
+        return { qty: mat.baseQty, amount: mat.baseQty * safeRate };
+      }
+
+      function highlightVariantCard(selectedTier) {
+        ['basic', 'medium', 'premium'].forEach((tier) => {
+          const card = document.getElementById('rcCard' + tier.charAt(0).toUpperCase() + tier.slice(1));
+          const radio = card.querySelector('.rc-variant-radio');
+          const isMatch = tier === selectedTier;
+          card.classList.toggle('selected', isMatch);
+          if (radio) radio.checked = isMatch;
+        });
+      }
+
+      function updateRateModalPreviews() {
+        const mat = MATERIALS.find((m) => m.id === state.editingItemId);
+        if (!mat) return;
+        const prefix = state.lang === 'np' ? 'अनुमान: ' : 'Est: ';
+        document.getElementById('rcSubBasic').textContent = prefix + formatRs(computePreviewAmount(mat, rcInputBasic.value).amount);
+        document.getElementById('rcSubMedium').textContent = prefix + formatRs(computePreviewAmount(mat, rcInputMedium.value).amount);
+        document.getElementById('rcSubPremium').textContent = prefix + formatRs(computePreviewAmount(mat, rcInputPremium.value).amount);
+      }
+
+      function openRateModal(materialId) {
+        const mat = MATERIALS.find((m) => m.id === materialId);
+        if (!mat) return;
+        state.editingItemId = materialId;
+
+        const name = state.lang === 'np' ? mat.nameNp : mat.nameEn;
+        const unit = state.lang === 'np' ? mat.unitNp : mat.unitEn;
+        const def = DEFAULT_RATES[mat.id];
+        const preview = computePreviewAmount(mat, mat.rates[state.itemQualities[mat.id] || 'medium']);
+
+        document.getElementById('rcModalIcon').innerHTML = getMaterialIconSvg(mat.id);
+        document.getElementById('rcModalTitle').textContent = name;
+        document.getElementById('rcModalSubtitle').textContent = state.lang === 'np'
+          ? 'बेसिक, मिडियम र प्रिमियम तीनवटैको दररेट कन्फिगर गर्नुहोस्'
+          : 'Configure Basic, Medium & Premium variant rates';
+
+        const pill = document.getElementById('rcCustomPill');
+        pill.textContent = I18N[state.lang].customBadge;
+        pill.classList.toggle('hidden', !isItemCustomized(mat));
+
+        document.getElementById('rcBasisText').textContent = mat.scaleType === 'area'
+          ? (state.lang === 'np' ? `प्रति ${unit} दर` : `Unit rate per ${unit}`)
+          : (state.lang === 'np' ? 'आधारभूत एकमुष्ट दर (9.5 धुर अनुसार स्केल हुने)' : 'Base lump-sum rate (scales with house size)');
+
+        document.getElementById('rcCurrentQtyText').textContent =
+          `${state.lang === 'np' ? 'परिमाण:' : 'Qty:'} ${formatNepaliNum(preview.qty)} ${unit}`;
+
+        rcInputBasic.value = mat.rates.basic;
+        rcInputMedium.value = mat.rates.medium;
+        rcInputPremium.value = mat.rates.premium;
+
+        const defLabel = state.lang === 'np' ? 'डिफल्ट:' : 'Default:';
+        document.getElementById('rcDefBasic').textContent = `${defLabel} ${formatNepaliNum(def.basic)}`;
+        document.getElementById('rcDefMedium').textContent = `${defLabel} ${formatNepaliNum(def.medium)}`;
+        document.getElementById('rcDefPremium').textContent = `${defLabel} ${formatNepaliNum(def.premium)}`;
+
+        highlightVariantCard(state.itemQualities[mat.id] || 'medium');
+        updateRateModalPreviews();
+
+        rateModal.classList.remove('hidden');
+        rateModal.classList.add('flex');
+      }
+
+      function closeRateModal() {
+        rateModal.classList.add('hidden');
+        rateModal.classList.remove('flex');
+        state.editingItemId = null;
+      }
+
+      [rcInputBasic, rcInputMedium, rcInputPremium].forEach((inp) => {
+        inp.addEventListener('input', updateRateModalPreviews);
+      });
+
+      document.querySelectorAll('.rc-variant-radio').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          highlightVariantCard(e.target.value);
+        });
+      });
+
+      document.getElementById('closeRateModalBtn').addEventListener('click', closeRateModal);
+      document.getElementById('rcCancelBtn').addEventListener('click', closeRateModal);
+      rateModal.addEventListener('click', (e) => {
+        if (e.target === rateModal) closeRateModal();
+      });
+
+      document.getElementById('rcSaveBtn').addEventListener('click', () => {
+        const mat = MATERIALS.find((m) => m.id === state.editingItemId);
+        if (!mat) return;
+
+        const bVal = parseFloat(rcInputBasic.value);
+        const mVal = parseFloat(rcInputMedium.value);
+        const pVal = parseFloat(rcInputPremium.value);
+
+        if (!isNaN(bVal) && bVal >= 0) mat.rates.basic = bVal;
+        if (!isNaN(mVal) && mVal >= 0) mat.rates.medium = mVal;
+        if (!isNaN(pVal) && pVal >= 0) mat.rates.premium = pVal;
+
+        const checkedRadio = rateModal.querySelector('input[name="rcActiveVariant"]:checked');
+        if (checkedRadio) {
+          state.itemQualities[mat.id] = checkedRadio.value;
+        }
+
+        closeRateModal();
+        renderCalculation();
+        showToast(I18N[state.lang].ratesSavedMsg);
+      });
+
+      document.getElementById('rcResetItemBtn').addEventListener('click', () => {
+        const mat = MATERIALS.find((m) => m.id === state.editingItemId);
+        if (!mat) return;
+        const def = DEFAULT_RATES[mat.id];
+        mat.rates = { ...def };
+        rcInputBasic.value = def.basic;
+        rcInputMedium.value = def.medium;
+        rcInputPremium.value = def.premium;
+        document.getElementById('rcCustomPill').classList.add('hidden');
+        updateRateModalPreviews();
+        renderCalculation();
+        showToast(I18N[state.lang].ratesResetMsg);
+      });
+
+      document.getElementById('resetAllRatesBtn').addEventListener('click', () => {
+        MATERIALS.forEach((m) => {
+          m.rates = { ...DEFAULT_RATES[m.id] };
+        });
+        renderCalculation();
+        showToast(I18N[state.lang].allRatesResetMsg);
+      });
+
+      // Unit Converter Modal
+      const modal = document.getElementById('converterModal');
+      const openModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      document.getElementById('openConverterDesktop').addEventListener('click', openModal);
+      document.getElementById('openConverterMobile').addEventListener('click', openModal);
+      document.getElementById('closeConverterBtn').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      const cDhur = document.getElementById('cDhur');
+      const cKattha = document.getElementById('cKattha');
+      const cAana = document.getElementById('cAana');
+      const cSqFt = document.getElementById('cSqFt');
+
+      function syncUnits(src, sqft) {
+        if (isNaN(sqft) || sqft < 0) return;
+        if (src !== 'dhur')   cDhur.value   = +(sqft / SQFT_PER_DHUR).toFixed(2);
+        if (src !== 'kattha') cKattha.value = +(sqft / SQFT_PER_KATTHA).toFixed(3);
+        if (src !== 'aana')   cAana.value   = +(sqft / SQFT_PER_AANA).toFixed(2);
+        if (src !== 'sqft')   cSqFt.value   = Math.round(sqft);
+      }
+
+      cDhur.addEventListener('input',   () => syncUnits('dhur',   parseFloat(cDhur.value) * SQFT_PER_DHUR));
+      cKattha.addEventListener('input', () => syncUnits('kattha', parseFloat(cKattha.value) * SQFT_PER_KATTHA));
+      cAana.addEventListener('input',   () => syncUnits('aana',   parseFloat(cAana.value) * SQFT_PER_AANA));
+      cSqFt.addEventListener('input',   () => syncUnits('sqft',   parseFloat(cSqFt.value)));
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

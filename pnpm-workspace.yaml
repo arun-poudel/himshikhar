@@ -1,0 +1,4 @@
+onlyBuiltDependencies:
+  - workerd
+  - "@cloudflare/workerd-darwin-arm64"
+  - esbuild
