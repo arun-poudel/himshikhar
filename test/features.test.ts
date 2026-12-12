@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import officialPresetsRaw from "../src/data/nepalhomes_construction_data.json";
+import officialPresetsRaw from "../src/data/construction_presets.json";
 import {
   computeBOQ,
   computePresetBOQ,
@@ -106,7 +106,7 @@ describe("Smart Figma-Style Expression & Unit Parser", () => {
   });
 });
 
-describe("Official NepalHomes JSON Presets", () => {
+describe("Official JSON Presets", () => {
   it("parses rupees, quantities (including lump-sum Whole), and all official presets", () => {
     expect(parseRupees("Rs. 1,425,000")).toBe(1425000);
     expect(parseQuantity("Whole")).toEqual({ qty: 1, unit: "Whole" });

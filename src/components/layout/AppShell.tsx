@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import officialPresetsRaw from "@/data/nepalhomes_construction_data.json";
+import officialPresetsRaw from "@/data/construction_presets.json";
 import { db, exportBackupJson, importBackupJson } from "@/db";
 import { PRESETS_SETTING_KEY, validatePresetsJson } from "@/features/calculator/data";
 
@@ -101,7 +101,7 @@ export function AppShell({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "nepalhomes_construction_data.json";
+    a.download = "himshikhar-construction-presets.json";
     a.click();
     URL.revokeObjectURL(url);
     setPresetError(null);
@@ -310,7 +310,7 @@ export function AppShell({
                 <p className="text-xs text-muted-foreground">
                   {hasCustomPresets
                     ? "Using custom uploaded presets."
-                    : "Using official NepalHomes presets."}
+                    : "Using official presets."}
                 </p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Button

@@ -343,7 +343,7 @@ export function formatLandText(totalDhur: number, lang: "en" | "np" = "en"): str
 }
 
 /* -------------------------------------------------------------------------
-   Official NepalHomes JSON Preset Support
+   Official JSON Preset Support
    ------------------------------------------------------------------------- */
 
 export const PRESETS_SETTING_KEY = "official_presets_json";

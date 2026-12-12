@@ -5,7 +5,7 @@ import type { AppLang } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
-import officialPresetsRaw from "@/data/nepalhomes_construction_data.json";
+import officialPresetsRaw from "@/data/construction_presets.json";
 import { db, type QualityTier } from "@/db";
 import {
   computeBOQ,
