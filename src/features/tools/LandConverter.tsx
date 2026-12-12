@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
 
 export type LandUnitKey =
   | "ropani"
@@ -58,46 +59,21 @@ const HILLY_UNITS: Array<{ key: LandUnitKey; label: string }> = [
 export function LandConverter() {
   const [region, setRegion] = useState<"terai" | "hilly">("terai");
   const [sqft, setSqft] = useState<number>(3645); // Default: 1 Kattha (Terai)
-  const [activeKey, setActiveKey] = useState<LandUnitKey | null>(null);
-  const [rawInput, setRawInput] = useState("");
 
   const values = convertLandFromSqft(sqft);
 
-  const handleChange = (key: LandUnitKey, text: string) => {
-    setActiveKey(key);
-    setRawInput(text);
-    const num = Number.parseFloat(text);
-    if (Number.isFinite(num) && num >= 0) {
-      setSqft(num * SQFT_FACTORS[key]);
-    } else if (text === "") {
-      setSqft(0);
-    }
-  };
-
-  const renderField = (item: { key: LandUnitKey; label: string }) => {
-    const displayVal =
-      activeKey === item.key
-        ? rawInput
-        : Number(values[item.key].toFixed(4)).toString();
-    return (
-      <label key={item.key} className="flex flex-col gap-1.5 text-xs font-semibold">
-        <span>{item.label}</span>
-        <input
-          type="number"
-          min={0}
-          step="any"
-          value={displayVal}
-          onFocus={() => {
-            setActiveKey(item.key);
-            setRawInput(Number(values[item.key].toFixed(4)).toString());
-          }}
-          onBlur={() => setActiveKey(null)}
-          onChange={(e) => handleChange(item.key, e.target.value)}
-          className="rounded-xl border border-[#0e0f0c] bg-card px-3.5 py-2.5 text-sm font-medium"
-        />
-      </label>
-    );
-  };
+  const renderField = (item: { key: LandUnitKey; label: string }) => (
+    <SmartUnitInput
+      key={item.key}
+      label={item.label}
+      value={values[item.key]}
+      targetUnit={item.key}
+      min={0}
+      step={item.key === "sqft" || item.key === "sqm" ? 10 : 1}
+      precision={4}
+      onChange={(nextVal) => setSqft(nextVal * SQFT_FACTORS[item.key])}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-6">

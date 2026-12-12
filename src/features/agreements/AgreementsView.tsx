@@ -113,7 +113,7 @@ export function AgreementsView() {
             भवन निर्माण सम्झौता
           </h1>
           <p className="text-xs text-muted-foreground">
-            3-Page A4 Printable Agreement • Saved Offline in Dexie
+            3-Page A4 Printable Agreement • Saved on this device
           </p>
         </div>
 
@@ -305,7 +305,7 @@ export function AgreementsView() {
                 />
                 <Button type="button" onClick={() => void handleSave()}>
                   <Save className="size-4" />
-                  Save Agreement Offline
+                  Save Agreement
                 </Button>
               </div>
 

@@ -234,7 +234,7 @@ export function NepaliDocsEditor() {
                 nepaliMode ? "bg-[#9fe870] text-[#163300]" : "bg-secondary text-foreground"
               }`}
             >
-              नेपाली IME: {nepaliMode ? "ON" : "OFF"}
+              नेपाली टाइपिङ: {nepaliMode ? "ON" : "OFF"}
             </button>
             <Button type="button" variant="secondary" size="sm" onClick={() => void handleSaveDoc()}>
               <Save className="size-3.5" />

@@ -3,6 +3,7 @@ import { computeBOQ } from "../src/features/calculator/data.ts";
 import { calculateEmi } from "../src/features/tools/EmiCalculator.tsx";
 import { convertLandFromSqft } from "../src/features/tools/LandConverter.tsx";
 import { offlineTransliterate } from "../src/lib/nepali-transliterate.ts";
+import { evaluateSmartExpression } from "../src/lib/smart-input.ts";
 import worker from "../worker/index.ts";
 
 describe("Construction BOQ Engine", () => {
@@ -60,5 +61,38 @@ describe("Worker API", () => {
     const body = (await response.json()) as { ok: boolean; candidates: string[] };
     expect(body.ok).toBe(true);
     expect(body.candidates).toEqual([]);
+  });
+});
+
+describe("Smart Figma-Style Expression & Unit Parser", () => {
+  it("evaluates pure math expressions without units", () => {
+    expect(evaluateSmartExpression("1440/12", 0)).toBe(120);
+    expect(evaluateSmartExpression("20/30", 0)).toBeCloseTo(0.6667, 4);
+    expect(evaluateSmartExpression("(45-5)*2", 0)).toBe(80);
+  });
+
+  it("evaluates relative and percentage expressions", () => {
+    expect(evaluateSmartExpression("+24", 10)).toBe(34);
+    expect(evaluateSmartExpression("*1.5", 10)).toBe(15);
+    expect(evaluateSmartExpression("50%", 200)).toBe(100);
+  });
+
+  it("treats / as Mohada x Pichhad dimension multiplication for linear units", () => {
+    expect(evaluateSmartExpression("30/40 haat", 0, "sqft")).toBeCloseTo(2700, 4);
+    expect(evaluateSmartExpression("30/40 haat", 0, "dhur")).toBeCloseTo(14.8148, 4);
+    expect(evaluateSmartExpression("30*50 haat", 0, "dhur")).toBeCloseTo(18.5185, 4);
+    expect(evaluateSmartExpression("30 haat * 40 haat", 0, "dhur")).toBeCloseTo(14.8148, 4);
+    expect(evaluateSmartExpression("30ft x 40ft", 0, "sqft")).toBeCloseTo(1200, 4);
+    expect(evaluateSmartExpression("30/40 ft", 0, "dhur")).toBeCloseTo(6.5844, 4);
+  });
+
+  it("rejects single linear unit values without a second dimension", () => {
+    expect(evaluateSmartExpression("50 haat", 10, "dhur")).toBeNull();
+  });
+
+  it("converts area-suffixed expressions into target units", () => {
+    expect(evaluateSmartExpression("20*30 dhur", 0, "kattha")).toBeCloseTo(30, 4);
+    expect(evaluateSmartExpression("2 kattha", 0, "dhur")).toBeCloseTo(40, 4);
+    expect(evaluateSmartExpression("20/30 dhur", 0, "dhur")).toBeCloseTo(0.6667, 4);
   });
 });

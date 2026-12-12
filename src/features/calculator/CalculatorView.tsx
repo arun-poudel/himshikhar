@@ -4,6 +4,7 @@ import { Check, Copy, Printer, RotateCcw, Save, Trash2, X } from "lucide-react";
 import type { AppLang } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
 import { db, type QualityTier } from "@/db";
 import {
   computeBOQ,
@@ -33,7 +34,8 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
   >({});
   const [editingRow, setEditingRow] = useState<BOQRow | null>(null);
   const [modalTier, setModalTier] = useState<QualityTier>("medium");
-  const [modalRateInput, setModalRateInput] = useState("");
+  const [modalRate, setModalRate] = useState(0);
+  const [hoveredSliceId, setHoveredSliceId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [saveTitle, setSaveTitle] = useState("");
 
@@ -88,18 +90,17 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
   const openRateModal = (row: BOQRow) => {
     setEditingRow(row);
     setModalTier(row.quality);
-    setModalRateInput(String(row.rate));
+    setModalRate(row.rate);
   };
 
   const saveModalRate = () => {
     if (!editingRow) return;
-    const parsed = Number(modalRateInput);
-    if (Number.isFinite(parsed) && parsed > 0) {
+    if (Number.isFinite(modalRate) && modalRate > 0) {
       setCustomRates((prev) => ({
         ...prev,
         [editingRow.id]: {
           ...prev[editingRow.id],
-          [modalTier]: parsed,
+          [modalTier]: modalRate,
         },
       }));
     }
@@ -149,17 +150,41 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
     setCustomRates(est.customRates);
   };
 
-  const donutSegments = useMemo(() => {
-    const top = [...boq.rows].sort((a, b) => b.amount - a.amount);
+  const donutSlices = useMemo(() => {
+    const sorted = [...boq.rows].sort((a, b) => b.amount - a.amount);
+    const top6 = sorted.slice(0, 6).map((r) => ({
+      id: r.id,
+      label: lang === "np" ? r.nameNp : r.nameEn,
+      color: r.color,
+      amount: r.amount,
+    }));
+    const restAmount = sorted.slice(6).reduce((sum, r) => sum + r.amount, 0);
+    const items =
+      restAmount > 0
+        ? [
+            ...top6,
+            {
+              id: "other",
+              label:
+                lang === "np"
+                  ? `अन्य (${sorted.length - 6})`
+                  : `Other (${sorted.length - 6})`,
+              color: "#d5dad2",
+              amount: restAmount,
+            },
+          ]
+        : top6;
+
     const radius = 58;
     const circumference = 2 * Math.PI * radius;
     let offset = 0;
-    return top.map((row) => {
-      const pct = boq.grandTotal > 0 ? row.amount / boq.grandTotal : 0;
+
+    return items.map((item) => {
+      const pct = boq.grandTotal > 0 ? item.amount / boq.grandTotal : 0;
       const dash = pct * circumference;
       const seg = {
-        id: row.id,
-        color: row.color,
+        ...item,
+        pct,
         dash,
         gap: circumference - dash,
         offset: -offset,
@@ -167,7 +192,9 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
       offset += dash;
       return seg;
     });
-  }, [boq]);
+  }, [boq, lang]);
+
+  const activeSlice = donutSlices.find((s) => s.id === hoveredSliceId) ?? null;
 
   const hasCustomRates = Object.keys(customRates).length > 0;
 
@@ -316,57 +343,41 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold">
-                <span>Kattha</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={customLand.kattha}
-                  onChange={(e) =>
-                    setCustomLand((p) => ({ ...p, kattha: Number(e.target.value) || 0 }))
-                  }
-                  className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2.5 text-sm font-medium"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold">
-                <span>Dhur</span>
-                <input
-                  type="number"
-                  min={0}
-                  step="0.5"
-                  value={customLand.dhur}
-                  onChange={(e) =>
-                    setCustomLand((p) => ({ ...p, dhur: Number(e.target.value) || 0 }))
-                  }
-                  className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2.5 text-sm font-medium"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold">
-                <span>Floors</span>
-                <input
-                  type="number"
-                  min={0.5}
-                  step="0.5"
-                  value={customLand.floors}
-                  onChange={(e) =>
-                    setCustomLand((p) => ({ ...p, floors: Number(e.target.value) || 1 }))
-                  }
-                  className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2.5 text-sm font-medium"
-                />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold">
-                <span>Built-up (Sq.Ft)</span>
-                <input
-                  type="number"
-                  min={300}
-                  step={50}
-                  value={customLand.builtup}
-                  onChange={(e) =>
-                    setCustomLand((p) => ({ ...p, builtup: Number(e.target.value) || 900 }))
-                  }
-                  className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2.5 text-sm font-medium"
-                />
-              </label>
+              <SmartUnitInput
+                label="Kattha"
+                value={customLand.kattha}
+                targetUnit="kattha"
+                min={0}
+                step={1}
+                precision={2}
+                onChange={(val) => setCustomLand((p) => ({ ...p, kattha: val }))}
+              />
+              <SmartUnitInput
+                label="Dhur"
+                value={customLand.dhur}
+                targetUnit="dhur"
+                min={0}
+                step={0.5}
+                precision={2}
+                onChange={(val) => setCustomLand((p) => ({ ...p, dhur: val }))}
+              />
+              <SmartUnitInput
+                label="Floors"
+                value={customLand.floors}
+                min={0.5}
+                step={0.5}
+                precision={1}
+                onChange={(val) => setCustomLand((p) => ({ ...p, floors: val }))}
+              />
+              <SmartUnitInput
+                label="Built-up (Sq.Ft)"
+                value={customLand.builtup}
+                targetUnit="sqft"
+                min={300}
+                step={50}
+                precision={0}
+                onChange={(val) => setCustomLand((p) => ({ ...p, builtup: val }))}
+              />
             </div>
           </CardContent>
         </Card>
@@ -380,45 +391,69 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
             <CardDescription>Top materials share of total budget</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-4">
-            <svg viewBox="0 0 160 160" className="size-44">
-              <circle cx="80" cy="80" r="58" fill="none" stroke="#e8ebe6" strokeWidth="22" />
-              <g transform="rotate(-90 80 80)">
-                {donutSegments.map((seg) => (
-                  <circle
-                    key={seg.id}
-                    cx="80"
-                    cy="80"
-                    r="58"
-                    fill="none"
-                    stroke={seg.color}
-                    strokeWidth="22"
-                    strokeDasharray={`${seg.dash} ${seg.gap}`}
-                    strokeDashoffset={seg.offset}
-                  />
-                ))}
-              </g>
-            </svg>
+            <div className="relative flex items-center justify-center">
+              <svg viewBox="0 0 160 160" className="size-44">
+                <circle cx="80" cy="80" r="58" fill="none" stroke="#e8ebe6" strokeWidth="22" />
+                <g transform="rotate(-90 80 80)">
+                  {donutSlices.map((seg) => (
+                    <circle
+                      key={seg.id}
+                      cx="80"
+                      cy="80"
+                      r="58"
+                      fill="none"
+                      stroke={seg.color}
+                      strokeWidth={hoveredSliceId === seg.id ? 26 : 22}
+                      strokeDasharray={`${seg.dash} ${seg.gap}`}
+                      strokeDashoffset={seg.offset}
+                      className="cursor-pointer transition-all"
+                      onMouseEnter={() => setHoveredSliceId(seg.id)}
+                      onMouseLeave={() => setHoveredSliceId(null)}
+                      onClick={() =>
+                        setHoveredSliceId((prev) => (prev === seg.id ? null : seg.id))
+                      }
+                    />
+                  ))}
+                </g>
+              </svg>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+                <span className="text-[11px] font-medium text-muted-foreground truncate max-w-24">
+                  {activeSlice ? activeSlice.label : "Total"}
+                </span>
+                <span className="font-heading text-sm font-black">
+                  {activeSlice
+                    ? `${(activeSlice.pct * 100).toFixed(1)}%`
+                    : formatLakhCrore(boq.grandTotal, lang)}
+                </span>
+              </div>
+            </div>
 
             <div className="flex w-full flex-col gap-2">
-              {[...boq.rows]
-                .sort((a, b) => b.amount - a.amount)
-                .slice(0, 6)
-                .map((row) => (
-                  <div key={row.id} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="size-2.5 rounded-full"
-                        style={{ backgroundColor: row.color }}
-                      />
-                      <span className="font-medium">
-                        {lang === "np" ? row.nameNp : row.nameEn}
-                      </span>
-                    </div>
-                    <span className="font-semibold">
-                      {((row.amount / boq.grandTotal) * 100).toFixed(1)}%
-                    </span>
+              {donutSlices.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  onMouseEnter={() => setHoveredSliceId(row.id)}
+                  onMouseLeave={() => setHoveredSliceId(null)}
+                  onClick={() =>
+                    setHoveredSliceId((prev) => (prev === row.id ? null : row.id))
+                  }
+                  className={`flex items-center justify-between rounded-xl px-2 py-1 text-xs transition cursor-pointer ${
+                    hoveredSliceId === row.id ? "bg-background font-semibold" : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 rounded-full"
+                      style={{ backgroundColor: row.color }}
+                    />
+                    <span className="font-medium">{row.label}</span>
                   </div>
-                ))}
+                  <span className="font-semibold">
+                    {formatLakhCrore(row.amount, lang)} ({(row.pct * 100).toFixed(1)}%)
+                  </span>
+                </button>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -509,12 +544,14 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
         </Card>
       </div>
 
-      {/* Offline Dexie Save & Saved Estimates */}
+      {/* Saved Estimates */}
       <Card className="no-print">
         <CardHeader>
-          <CardTitle>Saved Estimates (Offline Dexie DB)</CardTitle>
+          <CardTitle>
+            {lang === "np" ? "सुरक्षित गरिएका अनुमानहरू" : "Saved Estimates"}
+          </CardTitle>
           <CardDescription>
-            Save estimates locally to compare or reload anytime without internet.
+            Save estimates to compare or reopen anytime—even offline.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
@@ -588,9 +625,7 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
                     type="button"
                     onClick={() => {
                       setModalTier(tier);
-                      setModalRateInput(
-                        String(customRates[editingRow.id]?.[tier] ?? editingRow.rates[tier]),
-                      );
+                      setModalRate(customRates[editingRow.id]?.[tier] ?? editingRow.rates[tier]);
                     }}
                     className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize cursor-pointer ${
                       modalTier === tier
@@ -602,15 +637,14 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
                   </button>
                 ))}
               </div>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold">
-                <span>Custom Unit Rate (NPR)</span>
-                <input
-                  type="number"
-                  value={modalRateInput}
-                  onChange={(e) => setModalRateInput(e.target.value)}
-                  className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2.5 text-sm"
-                />
-              </label>
+              <SmartUnitInput
+                label="Custom Unit Rate (NPR)"
+                value={modalRate}
+                min={1}
+                step={100}
+                precision={0}
+                onChange={setModalRate}
+              />
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="secondary" onClick={() => setEditingRow(null)}>
                   Cancel

@@ -142,7 +142,7 @@ export function AppShell({
                   ? "bg-[#e2f6d5] text-[#054d28]"
                   : "bg-[#320707] text-white"
               }`}
-              title={isOnline ? "Online" : "Offline Mode (Local Dexie DB Active)"}
+              title={isOnline ? "Online" : "Offline Mode (Works without internet)"}
             >
               {isOnline ? <Wifi className="size-3.5" /> : <WifiOff className="size-3.5" />}
               <span className="hidden sm:inline">{isOnline ? "Online" : "Offline"}</span>
@@ -208,10 +208,10 @@ export function AppShell({
           <Card className="w-full max-w-md border border-border shadow-xl">
             <CardHeader className="flex-row items-start justify-between gap-2">
               <div>
-                <CardTitle>Offline Data Backup & Restore</CardTitle>
+                <CardTitle>Backup & Restore Data</CardTitle>
                 <CardDescription>
-                  Export all saved BOQs, agreements, and Nepali A4 docs to JSON, or restore from a
-                  backup file.
+                  Download a backup of your saved estimates, agreements, and documents, or restore
+                  from a file.
                 </CardDescription>
               </div>
               <Button
@@ -227,7 +227,7 @@ export function AppShell({
             <CardContent className="flex flex-col gap-3">
               <Button type="button" onClick={() => void handleExport()} className="w-full">
                 <Download className="size-4" />
-                Export JSON Backup
+                Download Backup
               </Button>
 
               <input
@@ -244,7 +244,7 @@ export function AppShell({
                 className="w-full"
               >
                 <Upload className="size-4" />
-                Import JSON Backup
+                Restore from File
               </Button>
 
               {backupStatus && (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
 import { formatLakhCrore, formatRs } from "@/features/calculator/data";
 
 export interface EmiResult {
@@ -89,42 +90,34 @@ export function EmiCalculator() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-xs font-semibold">
-              <span>Loan Amount ({formatLakhCrore(principal)})</span>
-              <input
-                type="number"
-                min={50000}
-                step={100000}
-                value={principal}
-                onChange={(e) => setPrincipal(Number(e.target.value) || 0)}
-                className="rounded-xl border border-[#0e0f0c] bg-card px-3.5 py-2.5 text-sm font-medium"
-              />
-            </label>
+            <SmartUnitInput
+              label={`Loan Amount (${formatLakhCrore(principal)})`}
+              value={principal}
+              min={50000}
+              step={100000}
+              precision={0}
+              onChange={setPrincipal}
+            />
 
-            <label className="flex flex-col gap-1.5 text-xs font-semibold">
-              <span>Interest Rate (% p.a.)</span>
-              <input
-                type="number"
-                min={1}
-                max={30}
-                step={0.1}
-                value={rate}
-                onChange={(e) => setRate(Number(e.target.value) || 0)}
-                className="rounded-xl border border-[#0e0f0c] bg-card px-3.5 py-2.5 text-sm font-medium"
-              />
-            </label>
+            <SmartUnitInput
+              label="Interest Rate (% p.a.)"
+              value={rate}
+              min={0.5}
+              max={35}
+              step={0.1}
+              precision={2}
+              onChange={setRate}
+            />
 
-            <label className="flex flex-col gap-1.5 text-xs font-semibold">
-              <span>Tenure (Years: {years} yrs / {years * 12} months)</span>
-              <input
-                type="number"
-                min={1}
-                max={40}
-                value={years}
-                onChange={(e) => setYears(Math.max(1, Number(e.target.value) || 1))}
-                className="rounded-xl border border-[#0e0f0c] bg-card px-3.5 py-2.5 text-sm font-medium"
-              />
-            </label>
+            <SmartUnitInput
+              label={`Tenure (Years: ${years} yrs / ${years * 12} months)`}
+              value={years}
+              min={1}
+              max={40}
+              step={1}
+              precision={0}
+              onChange={setYears}
+            />
           </CardContent>
         </Card>
 
