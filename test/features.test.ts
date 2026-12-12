@@ -12,6 +12,7 @@ import {
 import { calculateEmi } from "../src/features/tools/EmiCalculator.tsx";
 import { convertLandFromSqft } from "../src/features/tools/LandConverter.tsx";
 import { offlineTransliterate } from "../src/lib/nepali-transliterate.ts";
+import { getUniquePrintTitle, sanitizeShortName } from "../src/lib/print.ts";
 import { evaluateSmartExpression } from "../src/lib/smart-input.ts";
 import worker from "../worker/index.ts";
 
@@ -166,5 +167,24 @@ describe("Official JSON Presets", () => {
 
     const bad = validatePresetsJson("{invalid");
     expect(bad.ok).toBe(false);
+  });
+});
+
+describe("Unique Save-as-PDF Print Titles", () => {
+  it("preserves Nepali/Devanagari names, trims trailing hyphens, and handles grapheme truncation", () => {
+    expect(sanitizeShortName("Ram Bahadur Thapa", "samjhauta")).toBe("Ram-Bahadur-Thapa");
+    expect(sanitizeShortName("राम बहादुर", "samjhauta")).toBe("राम-बहादुर");
+    expect(sanitizeShortName("  ///   ", "samjhauta")).toBe("samjhauta");
+    expect(sanitizeShortName("राम-बहादुर-चौधरी-निर्माण", "samjhauta", 7)).toBe("राम-बहादुर");
+    expect(sanitizeShortName("ram-bahadur-", "samjhauta", 12)).toBe("ram-bahadur");
+  });
+
+  it("generates unique incrementing titles without collisions", () => {
+    const counts: Record<string, number> = {};
+    expect(getUniquePrintTitle("samjhauta", counts)).toBe("samjhauta");
+    expect(getUniquePrintTitle("samjhauta", counts)).toBe("samjhauta-2");
+    expect(getUniquePrintTitle("samjhauta", counts)).toBe("samjhauta-3");
+    expect(getUniquePrintTitle("nepali-doc", counts)).toBe("nepali-doc");
+    expect(getUniquePrintTitle("nepali-doc", counts)).toBe("nepali-doc-2");
   });
 });

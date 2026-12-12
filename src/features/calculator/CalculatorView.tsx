@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
 import officialPresetsRaw from "@/data/construction_presets.json";
 import { db, type QualityTier } from "@/db";
+import { printWithUniqueTitle } from "@/lib/print";
 import {
   computeBOQ,
   computePresetBOQ,
@@ -320,7 +321,11 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
             {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
             {copied ? "Copied" : "Copy BOQ"}
           </Button>
-          <Button type="button" size="sm" onClick={() => window.print()}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => printWithUniqueTitle(saveTitle || `boq-${boq.dhur}dhur`, "boq")}
+          >
             <Printer className="size-3.5" />
             Print A4
           </Button>
@@ -344,13 +349,13 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
                 }`}
               >
                 <span className="font-heading text-sm font-extrabold sm:text-base">
-                  {p.title}
+                  {formatLandText(p.dhur, lang)}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {p.floors} {lang === "np" ? "तल्ला" : "Floors"} • {p.builtup.toLocaleString()} Sq.Ft
                 </span>
                 <span className="text-[11px] font-medium text-muted-foreground">
-                  ≈ {formatLandText(p.dhur, lang)}
+                  {p.title}
                 </span>
               </button>
             );

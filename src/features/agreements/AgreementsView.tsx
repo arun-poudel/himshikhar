@@ -4,6 +4,7 @@ import { Eye, FileEdit, Plus, Printer, RotateCcw, Save, Trash2 } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { db, type AgreementClause } from "@/db";
+import { printWithUniqueTitle } from "@/lib/print";
 import { getDefaultAgreementFields, getDefaultClauses, toNepaliDigits } from "./defaults";
 
 export function AgreementsView() {
@@ -123,7 +124,11 @@ export function AgreementsView() {
             <RotateCcw className="size-3.5" />
             Reset
           </Button>
-          <Button type="button" size="sm" onClick={() => window.print()}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => printWithUniqueTitle(fields.clientName || fields.companyName, "samjhauta")}
+          >
             <Printer className="size-3.5" />
             Print / Save PDF
           </Button>
@@ -158,7 +163,7 @@ export function AgreementsView() {
       <div className="print-grid-reset grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Editor Panel */}
         <Card
-          className={`no-print lg:col-span-5 ${mobilePane === "preview" ? "hidden lg:flex" : ""}`}
+          className={`no-print lg:col-span-5 lg:self-start ${mobilePane === "preview" ? "hidden lg:flex" : ""}`}
         >
           <div className="flex gap-1 rounded-full bg-background p-1">
             {(
@@ -184,7 +189,7 @@ export function AgreementsView() {
           </div>
 
           {sidebarTab === "details" && (
-            <div className="flex max-h-[70vh] flex-col gap-5 overflow-y-auto pr-1">
+            <div className="flex flex-col gap-5">
               {fieldGroups.map((group) => (
                 <div key={group.heading} className="flex flex-col gap-2.5">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -208,7 +213,7 @@ export function AgreementsView() {
           )}
 
           {sidebarTab === "clauses" && (
-            <div className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto pr-1">
+            <div className="flex flex-col gap-3">
               <Button
                 type="button"
                 variant="secondary"

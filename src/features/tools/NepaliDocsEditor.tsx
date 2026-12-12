@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/db";
 import { fetchNepaliCandidates } from "@/lib/nepali-transliterate";
+import { printWithUniqueTitle } from "@/lib/print";
 
 type NepaliFont = "sans" | "serif" | "mukta";
 
@@ -240,7 +241,11 @@ export function NepaliDocsEditor() {
               <Save className="size-3.5" />
               Save
             </Button>
-            <Button type="button" size="sm" onClick={() => window.print()}>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => printWithUniqueTitle(title, "nepali-doc")}
+            >
               <Printer className="size-3.5" />
               Print A4
             </Button>
