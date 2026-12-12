@@ -12,7 +12,7 @@ export default defineConfig({
     cloudflare(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg"],
+      includeAssets: ["logo.png"],
       manifest: {
         name: "Himshikhar — Construction, Agreements & Nepali Tools",
         short_name: "Himshikhar",
@@ -24,9 +24,9 @@ export default defineConfig({
         start_url: "/",
         icons: [
           {
-            src: "favicon.svg",
+            src: "logo.png",
             sizes: "any",
-            type: "image/svg+xml",
+            type: "image/png",
             purpose: "any maskable",
           },
         ],
