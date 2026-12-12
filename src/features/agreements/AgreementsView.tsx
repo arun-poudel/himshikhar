@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Eye, FileEdit, Plus, Printer, RotateCcw, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { NepaliInput, NepaliTextarea } from "@/components/ui/nepali-input";
 import { db, type AgreementClause } from "@/db";
 import { printWithUniqueTitle } from "@/lib/print";
 import { getDefaultAgreementFields, getDefaultClauses, toNepaliDigits } from "./defaults";
@@ -15,6 +16,7 @@ export function AgreementsView() {
   const [sidebarTab, setSidebarTab] = useState<"details" | "clauses" | "extras">("details");
   const [mobilePane, setMobilePane] = useState<"form" | "preview">("form");
   const [agreementTitle, setAgreementTitle] = useState("");
+  const [nepaliTyping, setNepaliTyping] = useState(true);
 
   const savedAgreements = useLiveQuery(
     () => db.agreements.orderBy("updatedAt").reverse().toArray(),
@@ -62,6 +64,16 @@ export function AgreementsView() {
     fontStyle === "serif"
       ? "[font-family:var(--font-nepali-serif)]"
       : "[font-family:var(--font-nepali-sans)]";
+
+  const PLAIN_FIELD_KEYS = new Set([
+    "directorCitizenship",
+    "clientCitizenship",
+    "agreementDate",
+    "companyPhone",
+    "companyEmail",
+    "clientPhone",
+    "clientEmail",
+  ]);
 
   const fieldGroups: Array<{
     heading: string;
@@ -124,6 +136,17 @@ export function AgreementsView() {
             <RotateCcw className="size-3.5" />
             Reset
           </Button>
+          <button
+            type="button"
+            onClick={() => setNepaliTyping((v) => !v)}
+            className={`min-h-9 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              nepaliTyping
+                ? "bg-[#9fe870] text-[#163300]"
+                : "bg-secondary text-foreground"
+            }`}
+          >
+            नेपाली टाइपिङ: {nepaliTyping ? "ON" : "OFF"}
+          </button>
           <Button
             type="button"
             size="sm"
@@ -198,13 +221,24 @@ export function AgreementsView() {
                   {group.items.map((item) => (
                     <label key={item.key} className="flex flex-col gap-1 text-xs font-medium">
                       <span>{item.label}</span>
-                      <input
-                        type="text"
-                        value={fields[item.key] ?? ""}
-                        placeholder={item.placeholder}
-                        onChange={(e) => updateField(item.key, e.target.value)}
-                        className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2 text-sm"
-                      />
+                      {PLAIN_FIELD_KEYS.has(item.key) ? (
+                        <input
+                          type="text"
+                          value={fields[item.key] ?? ""}
+                          placeholder={item.placeholder}
+                          onChange={(e) => updateField(item.key, e.target.value)}
+                          className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2 text-sm"
+                        />
+                      ) : (
+                        <NepaliInput
+                          type="text"
+                          enabled={nepaliTyping}
+                          value={fields[item.key] ?? ""}
+                          placeholder={item.placeholder}
+                          onValueChange={(val) => updateField(item.key, val)}
+                          className="rounded-xl border border-[#0e0f0c] bg-card px-3 py-2 text-sm"
+                        />
+                      )}
                     </label>
                   ))}
                 </div>
@@ -236,22 +270,22 @@ export function AgreementsView() {
               </Button>
               {clauses.map((clause, idx) => (
                 <div key={clause.id} className="flex flex-col gap-2 rounded-2xl border p-3">
-                  <input
+                  <NepaliInput
                     type="text"
+                    enabled={nepaliTyping}
                     value={clause.title}
-                    onChange={(e) => {
-                      const val = e.target.value;
+                    onValueChange={(val) => {
                       setClauses((prev) =>
                         prev.map((c, i) => (i === idx ? { ...c, title: val } : c)),
                       );
                     }}
                     className="rounded-lg border border-border px-2.5 py-1.5 text-xs font-bold"
                   />
-                  <textarea
+                  <NepaliTextarea
                     rows={3}
+                    enabled={nepaliTyping}
                     value={clause.body}
-                    onChange={(e) => {
-                      const val = e.target.value;
+                    onValueChange={(val) => {
                       setClauses((prev) =>
                         prev.map((c, i) => (i === idx ? { ...c, body: val } : c)),
                       );
@@ -302,11 +336,12 @@ export function AgreementsView() {
               </label>
 
               <div className="flex flex-col gap-2 border-t pt-4">
-                <input
+                <NepaliInput
                   type="text"
+                  enabled={nepaliTyping}
                   placeholder="सम्झौताको नाम (सेभ गर्न)"
                   value={agreementTitle}
-                  onChange={(e) => setAgreementTitle(e.target.value)}
+                  onValueChange={setAgreementTitle}
                   className="rounded-xl border border-[#0e0f0c] px-3 py-2 text-sm"
                 />
                 <Button type="button" onClick={() => void handleSave()}>

@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TypewriterEffect } from "@/components/ui/typewriter-effect";
 import officialPresetsRaw from "@/data/construction_presets.json";
 import { db, exportBackupJson, importBackupJson } from "@/db";
 import { PRESETS_SETTING_KEY, validatePresetsJson } from "@/features/calculator/data";
+import { downloadTextFile } from "@/lib/download";
 
 export type AppTab = "calculator" | "agreements" | "tools";
 export type AppLang = "en" | "np";
@@ -65,13 +67,10 @@ export function AppShell({
   const handleExport = async () => {
     try {
       const json = await exportBackupJson();
-      const blob = new Blob([json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `himshikhar-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadTextFile(
+        `himshikhar-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        json,
+      );
       setBackupStatus("Backup downloaded successfully.");
     } catch {
       setBackupStatus("Failed to export backup.");
@@ -94,16 +93,10 @@ export function AppShell({
     }
   };
 
-  const handleDownloadSamplePresets = () => {
+  const handleDownloadSamplePresets = async () => {
     const raw =
       customPresetsSetting?.value ?? JSON.stringify(officialPresetsRaw, null, 2);
-    const blob = new Blob([raw], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "himshikhar-construction-presets.json";
-    a.click();
-    URL.revokeObjectURL(url);
+    await downloadTextFile("himshikhar-construction-presets.json", raw);
     setPresetError(null);
     setBackupStatus("Sample presets file downloaded.");
   };
@@ -156,14 +149,22 @@ export function AppShell({
             <div className="flex size-10 items-center justify-center rounded-full bg-[#0e0f0c] text-[#9fe870] font-heading font-black text-lg">
               H
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col sm:min-w-44">
               <span className="font-heading text-base font-black tracking-tight sm:text-lg">
                 Himshikhar
               </span>
               <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">
-                {lang === "np"
-                  ? "निर्माण लागत, सम्झौता र उपकरण"
-                  : "Construction, Agreements & Nepali Tools"}
+                {lang === "np" ? (
+                  <TypewriterEffect
+                    words={["निर्माण", "सम्झौता", "नेपाली", "उपयोगी", "हिमशिखर"]}
+                    suffix=" उपकरण"
+                  />
+                ) : (
+                  <TypewriterEffect
+                    words={["Construction", "Agreements", "Nepali", "Useful", "Himshikhar"]}
+                    suffix=" Tools"
+                  />
+                )}
               </span>
             </div>
           </div>
@@ -317,7 +318,7 @@ export function AppShell({
                     type="button"
                     variant="secondary"
                     size="sm"
-                    onClick={handleDownloadSamplePresets}
+                    onClick={() => void handleDownloadSamplePresets()}
                     className="flex-1"
                   >
                     <Download className="size-3.5" />

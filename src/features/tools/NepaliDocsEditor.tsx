@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { computePopupPosition, type PopupPosition } from "@/components/ui/nepali-input";
 import { db } from "@/db";
 import { fetchNepaliCandidates } from "@/lib/nepali-transliterate";
 import { printWithUniqueTitle } from "@/lib/print";
@@ -31,7 +32,7 @@ export function NepaliDocsEditor() {
   const [activeWord, setActiveWord] = useState("");
   const [candidates, setCandidates] = useState<string[]>([]);
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [caretPos, setCaretPos] = useState<{ top: number; left: number } | null>(null);
+  const [caretPos, setCaretPos] = useState<PopupPosition | null>(null);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
 
   const savedDocs = useLiveQuery(
@@ -150,10 +151,7 @@ export function NepaliDocsEditor() {
 
     setActiveWord(info.word);
     if (info.rect) {
-      setCaretPos({
-        top: info.rect.bottom + window.scrollY + 6,
-        left: Math.min(window.innerWidth - 240, Math.max(12, info.rect.left + window.scrollX)),
-      });
+      setCaretPos(computePopupPosition(info.rect));
     }
 
     const results = await fetchNepaliCandidates(info.word);
@@ -332,8 +330,13 @@ export function NepaliDocsEditor() {
       {/* Desktop Floating Caret Candidate Popup (>= 768px) */}
       {candidates.length > 0 && caretPos && (
         <div
-          style={{ top: caretPos.top, left: caretPos.left }}
-          className="no-print fixed z-50 hidden min-w-52 rounded-2xl border border-border bg-card p-1.5 shadow-xl md:block"
+          style={{
+            top: caretPos.top,
+            bottom: caretPos.bottom,
+            left: caretPos.left,
+            maxHeight: caretPos.maxHeight,
+          }}
+          className="no-print fixed z-50 hidden min-w-52 overflow-y-auto rounded-2xl border border-border bg-card p-1.5 shadow-xl md:block"
         >
           <div className="border-b px-2.5 py-1 text-xs font-semibold text-muted-foreground">
             {activeWord}
