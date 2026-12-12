@@ -59,7 +59,7 @@ Built-in everyday utilities for field engineers, brokers, and buyers:
 
 ### 1. Fork & Clone
 ```bash
-git clone https://github.com/YOUR-USERNAME/himshikhar.git
+git clone https://github.com/arun-poudel/himshikhar.git
 cd himshikhar
 ```
 
