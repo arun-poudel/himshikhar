@@ -1,0 +1,995 @@
+[
+  {
+    "preset": "4 Aana/1000 Sq. Ft.",
+    "details": "FLOOR | 2.5 | BUILTUP AREA | 1000 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "10 Tipper",
+        "Basic": "Rs. 250,000",
+        "Medium": "Rs. 270,000",
+        "Premium": "Rs. 290,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "50000 Pcs",
+        "Basic": "Rs. 800,000",
+        "Medium": "Rs. 1,100,000",
+        "Premium": "Rs. 1,400,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "800 Sq. Ft",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 1,200,000",
+        "Premium": "Rs. 2,000,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "9 Pcs",
+        "Basic": "Rs. 234,000",
+        "Medium": "Rs. 765,000",
+        "Premium": "Rs. 1,710,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "1000 Sacks",
+        "Basic": "Rs. 650,000",
+        "Medium": "Rs. 850,000",
+        "Premium": "Rs. 950,000"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 180,000",
+        "Medium": "Rs. 190,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "16 Pcs",
+        "Basic": "Rs. 288,000",
+        "Medium": "Rs. 320,000",
+        "Premium": "Rs. 352,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "2 Pcs",
+        "Basic": "Rs. 160,000",
+        "Medium": "Rs. 180,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "8 Tipper",
+        "Basic": "Rs. 192,000",
+        "Medium": "Rs. 216,000",
+        "Premium": "Rs. 240,000"
+      },
+      {
+        "title": "Rooftop Stairs",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 35,000",
+        "Medium": "Rs. 40,000",
+        "Premium": "Rs. 50,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "2 Whole",
+        "Basic": "Rs. 800,000",
+        "Medium": "Rs. 900,000",
+        "Premium": "Rs. 1,000,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "1000 Sq. Ft",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 600,000",
+        "Premium": "Rs. 900,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "15000 Kg",
+        "Basic": "Rs. 1,425,000",
+        "Medium": "Rs. 1,725,000",
+        "Premium": "Rs. 2,100,000"
+      }
+    ]
+  },
+  {
+    "preset": "3 Aana/800 Sq. Ft.",
+    "details": "FLOOR | 1.5 | BUILTUP AREA | 800 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "7 Tipper",
+        "Basic": "Rs. 175,000",
+        "Medium": "Rs. 189,000",
+        "Premium": "Rs. 203,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "30000 Pcs",
+        "Basic": "Rs. 480,000",
+        "Medium": "Rs. 660,000",
+        "Premium": "Rs. 840,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "450 Sq. Ft",
+        "Basic": "Rs. 225,000",
+        "Medium": "Rs. 675,000",
+        "Premium": "Rs. 1,125,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "7 Pcs",
+        "Basic": "Rs. 182,000",
+        "Medium": "Rs. 595,000",
+        "Premium": "Rs. 1,330,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "700 Sacks",
+        "Basic": "Rs. 455,000",
+        "Medium": "Rs. 595,000",
+        "Premium": "Rs. 665,000"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 180,000",
+        "Medium": "Rs. 190,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "11 Pcs",
+        "Basic": "Rs. 198,000",
+        "Medium": "Rs. 220,000",
+        "Premium": "Rs. 242,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 80,000",
+        "Medium": "Rs. 90,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "5 Tipper",
+        "Basic": "Rs. 120,000",
+        "Medium": "Rs. 135,000",
+        "Premium": "Rs. 150,000"
+      },
+      {
+        "title": "Rooftop Stairs",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 35,000",
+        "Medium": "Rs. 40,000",
+        "Premium": "Rs. 50,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "800 Sq. Ft",
+        "Basic": "Rs. 320,000",
+        "Medium": "Rs. 480,000",
+        "Premium": "Rs. 720,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "10000 Kg",
+        "Basic": "Rs. 950,000",
+        "Medium": "Rs. 1,150,000",
+        "Premium": "Rs. 1,400,000"
+      }
+    ]
+  },
+  {
+    "preset": "4.5 Aana/1850 Sq. Ft.",
+    "details": "FLOOR | 3 | BUILTUP AREA | 1850 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "18 Tipper",
+        "Basic": "Rs. 450,000",
+        "Medium": "Rs. 486,000",
+        "Premium": "Rs. 522,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "90000 Pcs",
+        "Basic": "Rs. 1,440,000",
+        "Medium": "Rs. 1,980,000",
+        "Premium": "Rs. 2,520,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "1600 Sq. Ft",
+        "Basic": "Rs. 800,000",
+        "Medium": "Rs. 2,400,000",
+        "Premium": "Rs. 4,000,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "12 Pcs",
+        "Basic": "Rs. 312,000",
+        "Medium": "Rs. 1,020,000",
+        "Premium": "Rs. 2,280,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "1750 Sacks",
+        "Basic": "Rs. 1,137,500",
+        "Medium": "Rs. 1,487,500",
+        "Premium": "Rs. 1,662,500"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "2 Whole",
+        "Basic": "Rs. 360,000",
+        "Medium": "Rs. 380,000",
+        "Premium": "Rs. 400,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "20 Pcs",
+        "Basic": "Rs. 360,000",
+        "Medium": "Rs. 400,000",
+        "Premium": "Rs. 440,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "3 Pcs",
+        "Basic": "Rs. 240,000",
+        "Medium": "Rs. 270,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "13 Tipper",
+        "Basic": "Rs. 312,000",
+        "Medium": "Rs. 351,000",
+        "Premium": "Rs. 390,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "1800 Sq. Ft",
+        "Basic": "Rs. 720,000",
+        "Medium": "Rs. 1,080,000",
+        "Premium": "Rs. 1,620,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "27000 Kg",
+        "Basic": "Rs. 2,565,000",
+        "Medium": "Rs. 3,105,000",
+        "Premium": "Rs. 3,780,000"
+      }
+    ]
+  },
+  {
+    "preset": "3 Aana/650 Sq. Ft.",
+    "details": "FLOOR | 1 | BUILTUP AREA | 650 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "8 Tipper",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 216,000",
+        "Premium": "Rs. 232,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "32000 Pcs",
+        "Basic": "Rs. 512,000",
+        "Medium": "Rs. 704,000",
+        "Premium": "Rs. 896,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "450 Sq. Ft",
+        "Basic": "Rs. 225,000",
+        "Medium": "Rs. 675,000",
+        "Premium": "Rs. 1,125,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "5 Pcs",
+        "Basic": "Rs. 130,000",
+        "Medium": "Rs. 425,000",
+        "Premium": "Rs. 950,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "5 Tipper",
+        "Basic": "Rs. 120,000",
+        "Medium": "Rs. 135,000",
+        "Premium": "Rs. 150,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "650 Sq. Ft",
+        "Basic": "Rs. 260,000",
+        "Medium": "Rs. 390,000",
+        "Premium": "Rs. 585,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "9800 Kg",
+        "Basic": "Rs. 931,000",
+        "Medium": "Rs. 1,127,000",
+        "Premium": "Rs. 1,372,000"
+      }
+    ]
+  },
+  {
+    "preset": "5 Aana/900 Sq. Ft.",
+    "details": "FLOOR | 2 | BUILTUP AREA | 900 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "10 Tipper",
+        "Basic": "Rs. 250,000",
+        "Medium": "Rs. 270,000",
+        "Premium": "Rs. 290,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "40000 Pcs",
+        "Basic": "Rs. 640,000",
+        "Medium": "Rs. 880,000",
+        "Premium": "Rs. 1,120,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "700 Sq. Ft",
+        "Basic": "Rs. 350,000",
+        "Medium": "Rs. 1,050,000",
+        "Premium": "Rs. 1,750,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "9 Pcs",
+        "Basic": "Rs. 234,000",
+        "Medium": "Rs. 765,000",
+        "Premium": "Rs. 1,710,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "950 Sacks",
+        "Basic": "Rs. 617,500",
+        "Medium": "Rs. 807,500",
+        "Premium": "Rs. 902,500"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 180,000",
+        "Medium": "Rs. 190,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "12 Pcs",
+        "Basic": "Rs. 216,000",
+        "Medium": "Rs. 240,000",
+        "Premium": "Rs. 264,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 80,000",
+        "Medium": "Rs. 90,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "7 Tipper",
+        "Basic": "Rs. 168,000",
+        "Medium": "Rs. 189,000",
+        "Premium": "Rs. 210,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "900 Sq. Ft",
+        "Basic": "Rs. 360,000",
+        "Medium": "Rs. 540,000",
+        "Premium": "Rs. 810,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "13500 Kg",
+        "Basic": "Rs. 1,282,500",
+        "Medium": "Rs. 1,552,500",
+        "Premium": "Rs. 1,890,000"
+      }
+    ]
+  },
+  {
+    "preset": "4 Aana/1650 Sq. Ft.",
+    "details": "FLOOR | 2.5 | BUILTUP AREA | 1650 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "16 Tipper",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 432,000",
+        "Premium": "Rs. 464,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "82500 Pcs",
+        "Basic": "Rs. 1,320,000",
+        "Medium": "Rs. 1,815,000",
+        "Premium": "Rs. 2,310,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "1400 Sq. Ft",
+        "Basic": "Rs. 700,000",
+        "Medium": "Rs. 2,100,000",
+        "Premium": "Rs. 3,500,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "12 Pcs",
+        "Basic": "Rs. 312,000",
+        "Medium": "Rs. 1,020,000",
+        "Premium": "Rs. 2,280,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "1600 Sacks",
+        "Basic": "Rs. 1,040,000",
+        "Medium": "Rs. 1,360,000",
+        "Premium": "Rs. 1,520,000"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 180,000",
+        "Medium": "Rs. 190,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "16 Pcs",
+        "Basic": "Rs. 288,000",
+        "Medium": "Rs. 320,000",
+        "Premium": "Rs. 352,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "2 Pcs",
+        "Basic": "Rs. 160,000",
+        "Medium": "Rs. 180,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "13 Tipper",
+        "Basic": "Rs. 312,000",
+        "Medium": "Rs. 351,000",
+        "Premium": "Rs. 390,000"
+      },
+      {
+        "title": "Rooftop Stairs",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 35,000",
+        "Medium": "Rs. 40,000",
+        "Premium": "Rs. 50,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "1650 Sq. Ft",
+        "Basic": "Rs. 660,000",
+        "Medium": "Rs. 990,000",
+        "Premium": "Rs. 1,485,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "25000 Kg",
+        "Basic": "Rs. 2,375,000",
+        "Medium": "Rs. 2,875,000",
+        "Premium": "Rs. 3,500,000"
+      }
+    ]
+  },
+  {
+    "preset": "3.5 Aana/1200 Sq. Ft.",
+    "details": "FLOOR | 2 | BUILTUP AREA | 1200 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "12 Tipper",
+        "Basic": "Rs. 300,000",
+        "Medium": "Rs. 324,000",
+        "Premium": "Rs. 348,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "60000 Pcs",
+        "Basic": "Rs. 960,000",
+        "Medium": "Rs. 1,320,000",
+        "Premium": "Rs. 1,680,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "960 Sq. Ft",
+        "Basic": "Rs. 480,000",
+        "Medium": "Rs. 1,440,000",
+        "Premium": "Rs. 2,400,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "10 Pcs",
+        "Basic": "Rs. 260,000",
+        "Medium": "Rs. 850,000",
+        "Premium": "Rs. 1,900,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "1200 Sacks",
+        "Basic": "Rs. 780,000",
+        "Medium": "Rs. 1,020,000",
+        "Premium": "Rs. 1,140,000"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 180,000",
+        "Medium": "Rs. 190,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "12 Pcs",
+        "Basic": "Rs. 216,000",
+        "Medium": "Rs. 240,000",
+        "Premium": "Rs. 264,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 80,000",
+        "Medium": "Rs. 90,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "9 Tipper",
+        "Basic": "Rs. 216,000",
+        "Medium": "Rs. 243,000",
+        "Premium": "Rs. 270,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "1200 Sq. Ft",
+        "Basic": "Rs. 480,000",
+        "Medium": "Rs. 720,000",
+        "Premium": "Rs. 1,080,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "18000 Kg",
+        "Basic": "Rs. 1,710,000",
+        "Medium": "Rs. 2,070,000",
+        "Premium": "Rs. 2,520,000"
+      }
+    ]
+  },
+  {
+    "preset": "3.5 Aana/1450 Sq.Ft.",
+    "details": "FLOOR | 2.5 | BUILTUP AREA | 1450 Sq. Ft.",
+    "items": [
+      {
+        "title": "Sand",
+        "quantity": "14 Tipper",
+        "Basic": "Rs. 350,000",
+        "Medium": "Rs. 378,000",
+        "Premium": "Rs. 406,000"
+      },
+      {
+        "title": "Electrical Installation",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Bricks",
+        "quantity": "72500 Pcs",
+        "Basic": "Rs. 1,160,000",
+        "Medium": "Rs. 1,595,000",
+        "Premium": "Rs. 2,030,000"
+      },
+      {
+        "title": "Tiles/Marble",
+        "quantity": "1160 Sq. Ft",
+        "Basic": "Rs. 580,000",
+        "Medium": "Rs. 1,740,000",
+        "Premium": "Rs. 2,900,000"
+      },
+      {
+        "title": "Doors",
+        "quantity": "12 Pcs",
+        "Basic": "Rs. 312,000",
+        "Medium": "Rs. 1,020,000",
+        "Premium": "Rs. 2,280,000"
+      },
+      {
+        "title": "Cement",
+        "quantity": "1450 Sacks",
+        "Basic": "Rs. 942,500",
+        "Medium": "Rs. 1,232,500",
+        "Premium": "Rs. 1,377,500"
+      },
+      {
+        "title": "Water Tank",
+        "quantity": "2 Whole",
+        "Basic": "Rs. 360,000",
+        "Medium": "Rs. 380,000",
+        "Premium": "Rs. 400,000"
+      },
+      {
+        "title": "UPVC Window",
+        "quantity": "16 Pcs",
+        "Basic": "Rs. 288,000",
+        "Medium": "Rs. 320,000",
+        "Premium": "Rs. 352,000"
+      },
+      {
+        "title": "Kitchen Cabinet",
+        "quantity": "2 Pcs",
+        "Basic": "Rs. 160,000",
+        "Medium": "Rs. 180,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Pebbles/Aggregates",
+        "quantity": "12 Tipper",
+        "Basic": "Rs. 288,000",
+        "Medium": "Rs. 324,000",
+        "Premium": "Rs. 360,000"
+      },
+      {
+        "title": "Rooftop Stairs",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 35,000",
+        "Medium": "Rs. 40,000",
+        "Premium": "Rs. 50,000"
+      },
+      {
+        "title": "Compound Work",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 200,000",
+        "Medium": "Rs. 250,000",
+        "Premium": "Rs. 300,000"
+      },
+      {
+        "title": "Boundary Wall",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 400,000",
+        "Medium": "Rs. 450,000",
+        "Premium": "Rs. 500,000"
+      },
+      {
+        "title": "Main Gate",
+        "quantity": "1 Pc",
+        "Basic": "Rs. 70,000",
+        "Medium": "Rs. 85,000",
+        "Premium": "Rs. 100,000"
+      },
+      {
+        "title": "Labor Cost",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 1,200,000",
+        "Medium": "Rs. 1,400,000",
+        "Premium": "Rs. 1,600,000"
+      },
+      {
+        "title": "Paint",
+        "quantity": "1450 Sq. Ft",
+        "Basic": "Rs. 580,000",
+        "Medium": "Rs. 870,000",
+        "Premium": "Rs. 1,305,000"
+      },
+      {
+        "title": "Plumbing",
+        "quantity": "1 Whole",
+        "Basic": "Rs. 100,000",
+        "Medium": "Rs. 150,000",
+        "Premium": "Rs. 200,000"
+      },
+      {
+        "title": "Rod",
+        "quantity": "21750 Kg",
+        "Basic": "Rs. 2,066,250",
+        "Medium": "Rs. 2,501,250",
+        "Premium": "Rs. 3,045,000"
+      }
+    ]
+  }
+]

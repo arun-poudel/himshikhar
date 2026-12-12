@@ -330,13 +330,260 @@ export function formatLakhCrore(amount: number, lang: "en" | "np" = "en"): strin
 }
 
 export function formatLandText(totalDhur: number, lang: "en" | "np" = "en"): string {
-  const kattha = Math.floor(totalDhur / DHUR_PER_KATTHA);
-  const dhur = Number((totalDhur % DHUR_PER_KATTHA).toFixed(2));
+  const roundedDhur = Number(totalDhur.toFixed(1));
+  const kattha = Math.floor(roundedDhur / DHUR_PER_KATTHA);
+  const dhur = Number((roundedDhur % DHUR_PER_KATTHA).toFixed(1));
   if (kattha > 0 && dhur > 0) {
     return lang === "np" ? `${kattha} कट्ठा ${dhur} धुर` : `${kattha} Kattha ${dhur} Dhur`;
   }
   if (kattha > 0) {
     return lang === "np" ? `${kattha} कट्ठा` : `${kattha} Kattha`;
   }
-  return lang === "np" ? `${totalDhur} धुर` : `${totalDhur} Dhur`;
+  return lang === "np" ? `${roundedDhur} धुर` : `${roundedDhur} Dhur`;
+}
+
+/* -------------------------------------------------------------------------
+   Official NepalHomes JSON Preset Support
+   ------------------------------------------------------------------------- */
+
+export const PRESETS_SETTING_KEY = "official_presets_json";
+
+export interface OfficialPresetItem {
+  title: string;
+  quantity: string;
+  Basic: string;
+  Medium: string;
+  Premium: string;
+}
+
+export interface OfficialPreset {
+  preset: string;
+  details: string;
+  items: OfficialPresetItem[];
+}
+
+export interface NormalizedPreset {
+  id: string;
+  title: string;
+  details: string;
+  dhur: number;
+  floors: number;
+  builtup: number;
+  items: OfficialPresetItem[];
+}
+
+const FALLBACK_PALETTE = [
+  "#64748b",
+  "#0ea5e9",
+  "#10b981",
+  "#f59e0b",
+  "#ec4899",
+  "#8b5cf6",
+];
+
+const EXTRA_ITEM_META: Record<
+  string,
+  { id: string; nameNp: string; unitNp: string; color: string }
+> = {
+  "rooftop stairs": {
+    id: "rooftopStairs",
+    nameNp: "छतको सिँढी",
+    unitNp: "वटा",
+    color: "#64748b",
+  },
+};
+
+export function parseRupees(raw: string | number): number {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
+  const cleaned = String(raw).replace(/,/g, "");
+  const match = cleaned.match(/(\d+(?:\.\d+)?)/);
+  if (!match) return 0;
+  const num = Number.parseFloat(match[1]);
+  return Number.isFinite(num) ? num : 0;
+}
+
+export function parseQuantity(raw: string): { qty: number; unit: string } {
+  const trimmed = String(raw ?? "").trim();
+  const match = trimmed.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+  if (!match) {
+    return { qty: 1, unit: trimmed || "Whole" };
+  }
+  const qty = Math.max(1, Number.parseFloat(match[1]) || 1);
+  const unit = match[2].trim() || "Whole";
+  return { qty, unit };
+}
+
+export function parsePresetDetails(details: string): { floors: number; builtup: number } {
+  const floorMatch = details.match(/FLOOR\s*\|\s*(\d+(?:\.\d+)?)/i);
+  const areaMatch = details.match(/BUILTUP\s*AREA\s*\|\s*(\d+(?:,\d+)*(?:\.\d+)?)/i);
+  const floors = floorMatch ? Number.parseFloat(floorMatch[1]) || 2 : 2;
+  const builtup = areaMatch
+    ? Number.parseFloat(areaMatch[1].replace(/,/g, "")) || 1000
+    : 1000;
+  return { floors, builtup };
+}
+
+export function parsePresetLandDhur(presetTitle: string): number {
+  const dhurMatch = presetTitle.match(/(\d+(?:\.\d+)?)\s*dhur/i);
+  if (dhurMatch) return Number.parseFloat(dhurMatch[1]) || BASELINE_LAND_DHUR;
+
+  const katthaMatch = presetTitle.match(/(\d+(?:\.\d+)?)\s*kattha/i);
+  if (katthaMatch) return (Number.parseFloat(katthaMatch[1]) || 1) * DHUR_PER_KATTHA;
+
+  const aanaMatch = presetTitle.match(/(\d+(?:\.\d+)?)\s*aana/i);
+  if (aanaMatch) {
+    const aana = Number.parseFloat(aanaMatch[1]) || 4;
+    return Number(((aana * 342.25) / SQFT_PER_DHUR).toFixed(1));
+  }
+
+  return BASELINE_LAND_DHUR;
+}
+
+export function getItemMeta(
+  title: string,
+  unit: string,
+  index: number,
+): { id: string; nameNp: string; unitNp: string; color: string } {
+  const key = title.trim().toLowerCase();
+  const known = MATERIALS.find((m) => m.nameEn.toLowerCase() === key);
+  if (known) {
+    return {
+      id: known.id,
+      nameNp: known.nameNp,
+      unitNp: known.unitNp,
+      color: known.color,
+    };
+  }
+  if (EXTRA_ITEM_META[key]) {
+    return EXTRA_ITEM_META[key];
+  }
+  const slug =
+    key
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || `item-${index + 1}`;
+  return {
+    id: slug,
+    nameNp: title,
+    unitNp: unit,
+    color: FALLBACK_PALETTE[index % FALLBACK_PALETTE.length],
+  };
+}
+
+export function normalizePresets(list: OfficialPreset[]): NormalizedPreset[] {
+  return list.map((item, idx) => {
+    const { floors, builtup } = parsePresetDetails(item.details);
+    const dhur = parsePresetLandDhur(item.preset);
+    return {
+      id: `p${idx + 1}`,
+      title: item.preset,
+      details: item.details,
+      dhur,
+      floors,
+      builtup,
+      items: item.items,
+    };
+  });
+}
+
+export function validatePresetsJson(
+  rawText: string,
+): { ok: true; presets: OfficialPreset[] } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawText) as unknown;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return { ok: false, error: "JSON must be a non-empty array of presets." };
+    }
+    for (let i = 0; i < parsed.length; i += 1) {
+      const p = parsed[i] as Partial<OfficialPreset>;
+      if (
+        !p ||
+        typeof p.preset !== "string" ||
+        typeof p.details !== "string" ||
+        !Array.isArray(p.items) ||
+        p.items.length === 0
+      ) {
+        return {
+          ok: false,
+          error: `Preset #${i + 1} is missing "preset", "details", or "items".`,
+        };
+      }
+      for (let j = 0; j < p.items.length; j += 1) {
+        const it = p.items[j] as Partial<OfficialPresetItem>;
+        if (
+          !it ||
+          typeof it.title !== "string" ||
+          typeof it.quantity !== "string" ||
+          it.Basic === undefined ||
+          it.Medium === undefined ||
+          it.Premium === undefined
+        ) {
+          return {
+            ok: false,
+            error: `Item #${j + 1} in "${p.preset}" is missing title, quantity, or Basic/Medium/Premium.`,
+          };
+        }
+      }
+    }
+    return { ok: true, presets: parsed as OfficialPreset[] };
+  } catch {
+    return { ok: false, error: "Invalid JSON syntax." };
+  }
+}
+
+export function computePresetBOQ(params: {
+  preset: NormalizedPreset;
+  itemQualities: Record<string, QualityTier>;
+  customRates?: Record<string, Partial<Record<QualityTier, number>>>;
+}): BOQResult {
+  let grandTotal = 0;
+
+  const rows: BOQRow[] = params.preset.items.map((item, idx) => {
+    const { qty, unit } = parseQuantity(item.quantity);
+    const meta = getItemMeta(item.title, unit, idx);
+    const quality: QualityTier = params.itemQualities[meta.id] ?? "medium";
+
+    const amounts: Record<QualityTier, number> = {
+      basic: parseRupees(item.Basic),
+      medium: parseRupees(item.Medium),
+      premium: parseRupees(item.Premium),
+    };
+    const defaultRates: Record<QualityTier, number> = {
+      basic: amounts.basic / qty,
+      medium: amounts.medium / qty,
+      premium: amounts.premium / qty,
+    };
+
+    const override = params.customRates?.[meta.id]?.[quality];
+    const isCustomRate = typeof override === "number" && override > 0;
+    const rate = isCustomRate ? override : defaultRates[quality];
+    // Use exact JSON amount directly when unmodified so official totals have zero rounding drift
+    const amount = isCustomRate ? qty * override : amounts[quality];
+
+    grandTotal += amount;
+    return {
+      id: meta.id,
+      nameEn: item.title,
+      nameNp: meta.nameNp,
+      unitEn: unit,
+      unitNp: meta.unitNp,
+      baseQty: qty,
+      scaleType: "fixed",
+      roundTo: 1,
+      color: meta.color,
+      rates: defaultRates,
+      quality,
+      rate,
+      isCustomRate,
+      qty,
+      amount,
+    };
+  });
+
+  return {
+    dhur: params.preset.dhur,
+    floors: params.preset.floors,
+    builtup: params.preset.builtup,
+    rows,
+    grandTotal,
+  };
 }

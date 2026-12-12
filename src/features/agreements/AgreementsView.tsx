@@ -24,12 +24,13 @@ export function AgreementsView() {
     setFields((prev) => ({ ...prev, [key]: val }));
   };
 
-  const blank = (key: string, minW = "min-w-24") => {
+  const blank = (key: string, minW = "min-w-[28mm]", isCover = false) => {
     const val = fields[key]?.trim();
-    return val ? (
-      <span className="font-semibold underline decoration-dotted underline-offset-4">{val}</span>
-    ) : (
-      <span className={`inline-block border-b border-black ${minW}`}>&nbsp;</span>
+    const cls = isCover ? "cover-blank" : "doc-blank";
+    return (
+      <span className={`${cls} ${minW} ${val ? "is-filled" : "is-empty"}`}>
+        {val || "\u00A0"}
+      </span>
     );
   };
 
@@ -154,7 +155,7 @@ export function AgreementsView() {
       </div>
 
       {/* Main Split Workspace */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="print-grid-reset grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Editor Panel */}
         <Card
           className={`no-print lg:col-span-5 ${mobilePane === "preview" ? "hidden lg:flex" : ""}`}
@@ -349,108 +350,161 @@ export function AgreementsView() {
 
         {/* Right 3-Page A4 Preview */}
         <div
-          className={`print-only-container flex flex-col gap-6 lg:col-span-7 ${
+          className={`print-only-container flex flex-col gap-7 lg:col-span-7 ${
             mobilePane === "form" ? "hidden lg:flex" : ""
           }`}
         >
-          {/* Page 1: Cover */}
-          <div
-            className={`a4-page mx-auto w-full max-w-[794px] rounded-2xl bg-white p-10 text-black shadow-sm sm:p-14 ${fontClass}`}
+          {/* ================= PAGE 1: COVER PAGE ================= */}
+          <article
+            className={`a4-page mx-auto flex min-h-[270mm] w-full max-w-[210mm] flex-col items-center rounded-2xl border border-neutral-200 bg-white px-8 py-14 text-black shadow-sm sm:px-[28mm] sm:py-[36mm] print:min-h-[268mm] print:border-none ${fontClass}`}
           >
-            <div className="flex min-h-[900px] flex-col justify-between text-[15px] leading-[1.9]">
-              <div className="text-center">
-                <h2 className="text-2xl font-bold tracking-wide">भवन निर्माण सम्झौता</h2>
-                <p className="mt-2 text-sm text-neutral-600">
-                  मिति: {blank("agreementDate", "min-w-28")}
-                </p>
+            <div className="mt-10 w-full max-w-[150mm] text-center">
+              <h2 className="mb-9 text-[22px] font-normal tracking-wide text-black">
+                भवन निर्माण सम्झौता
+              </h2>
+
+              <div className="mb-6 flex flex-wrap items-baseline justify-center gap-x-1 text-[19px] leading-relaxed">
+                {blank("companyName", "min-w-[100mm] sm:min-w-[115mm]", true)}
+                <span className="whitespace-nowrap">प्रा.लि.</span>
               </div>
 
-              <div className="my-8 flex flex-col gap-6 text-justify">
-                <p>
-                  {blank("province", "min-w-28")} स्थित {blank("companyName", "min-w-44")} निर्माण
-                  कम्पनीको तर्फबाट प्रबन्ध निर्देशक श्री {blank("directorName", "min-w-36")} (जिल्ला{" "}
-                  {blank("directorDistrict", "min-w-24")}, ना.प्र.नं.{" "}
-                  {blank("directorCitizenship", "min-w-28")}) प्रथम पक्ष र जिल्ला{" "}
-                  {blank("clientDistrict", "min-w-24")} बस्ने श्री{" "}
-                  {blank("clientName", "min-w-36")} (ना.प्र.नं.{" "}
-                  {blank("clientCitizenship", "min-w-28")}) द्वितीय पक्ष (ग्राहक) बीच देहाय बमोजिमका
-                  शर्तहरुको अधिनमा रही यो भवन निर्माण सम्झौता सम्पन्न गरिएको छ ।
-                </p>
+              <div className="my-6 text-[19px]">र</div>
 
-                {(fields.coverLine1 || fields.coverLine2) && (
-                  <div className="rounded-xl border border-neutral-300 p-4 text-sm">
-                    {fields.coverLine1 && <p>{fields.coverLine1}</p>}
-                    {fields.coverLine2 && <p>{fields.coverLine2}</p>}
-                  </div>
-                )}
+              <div className="mb-7 flex flex-wrap items-baseline justify-center gap-x-2 text-[19px] leading-relaxed">
+                <span className="whitespace-nowrap">श्रीमान/श्रीमती</span>
+                {blank("clientName", "min-w-[80mm] sm:min-w-[92mm]", true)}
               </div>
 
-              <div className="grid grid-cols-2 gap-8 border-t border-neutral-300 pt-6 text-xs">
-                <div>
-                  <p className="font-bold">प्रथम पक्ष (निर्माण कम्पनी)</p>
-                  <p>फोन: {blank("companyPhone", "min-w-24")}</p>
-                  <p>इमेल: {blank("companyEmail", "min-w-28")}</p>
-                </div>
-                <div>
-                  <p className="font-bold">द्वितीय पक्ष (ग्राहक)</p>
-                  <p>फोन: {blank("clientPhone", "min-w-24")}</p>
-                  <p>इमेल: {blank("clientEmail", "min-w-28")}</p>
-                </div>
+              <div className="mb-7 flex justify-center text-[17px] leading-relaxed">
+                {blank("coverLine1", "min-w-[90mm] sm:min-w-[108mm]", true)}
+              </div>
+
+              <div className="mb-24 flex justify-center text-[17px] leading-relaxed">
+                {blank("coverLine2", "min-w-[85mm] sm:min-w-[102mm]", true)}
+              </div>
+
+              <div className="mt-8 text-[22px] font-normal tracking-wide text-black">
+                सम्झौता
               </div>
             </div>
-          </div>
+          </article>
 
-          {/* Page 2 & Page 3 */}
-          {([2, 3] as const).map((pageNum) => (
-            <div
-              key={pageNum}
-              className={`a4-page mx-auto w-full max-w-[794px] rounded-2xl bg-white p-10 text-black shadow-sm sm:p-14 ${fontClass}`}
-            >
-              <div className="flex flex-col gap-5 text-[14.5px] leading-[1.85]">
-                <div className="border-b border-black pb-2 text-center">
-                  <h2 className="text-lg font-semibold">
-                    सम्झौताका शर्त तथा बुँदाहरू (पेज {toNepaliDigits(pageNum)})
-                  </h2>
-                </div>
+          {/* ================= PAGE 2: CONTRACT CLAUSES 1 - 7 ================= */}
+          <article
+            className={`a4-page mx-auto min-h-[270mm] w-full max-w-[210mm] rounded-2xl border border-neutral-200 bg-white px-7 py-10 text-[13.5px] leading-[1.85] text-[#111111] shadow-sm sm:px-[24mm] sm:py-[24mm] print:border-none ${fontClass}`}
+          >
+            <div className="mb-7 text-center">
+              <h2 className="inline-block border-b-[1.5px] border-black pb-0.5 text-[17px] font-semibold leading-snug">
+                ठेक्का सम्झौता
+              </h2>
+            </div>
 
-                {clauses
-                  .filter((c) => c.page === pageNum)
-                  .map((c) => {
-                    const renderedBody = c.body
-                      .replace("{{siteDistrict}}", fields.siteDistrict || "________")
-                      .replace("{{sitePlace}}", fields.sitePlace || "________");
-                    return (
-                      <div key={c.id} className="flex flex-col gap-1.5 text-justify">
-                        <h3 className="font-bold">{c.title}</h3>
-                        <p>{renderedBody}</p>
-                        {c.bullets && (
-                          <ul className="list-none pl-5 text-sm">
-                            {c.bullets.map((b) => (
-                              <li key={b}>{b}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    );
-                  })}
+            <p className="mb-3.5 text-justify">
+              यो सम्झौता पत्र {blank("province", "min-w-[26mm]")} प्रदेश अन्तर्गत व्यवसाय गर्दै
+              आइरहेको, नेपालको कानुनद्वारा निर्देशित मापदण्डमा रहि सञ्चालित{" "}
+              {blank("companyName", "min-w-[52mm]")} प्रा.लि. को तर्फबाट प्रतिनिधित्व गरिरहेका
+              प्रबन्ध निर्देशक {blank("directorName", "min-w-[44mm]")} ना.प्र.नं.{" "}
+              {blank("directorCitizenship", "min-w-[34mm]")}, जिल्ला{" "}
+              {blank("directorDistrict", "min-w-[30mm]")}
+            </p>
 
-                {pageNum === 3 && showSignature && (
-                  <div className="mt-8 grid grid-cols-2 gap-10 border-t border-black pt-8 text-sm">
-                    <div className="flex flex-col gap-6">
-                      <p className="font-bold">प्रथम पक्षको दस्तखत</p>
-                      <div className="h-14 border-b border-dashed border-neutral-500" />
-                      <p>नाम: {blank("directorName", "min-w-28")}</p>
+            <p className="my-2.5">र</p>
+
+            <p className="mb-4 text-justify">
+              जिल्ला {blank("clientDistrict", "min-w-[34mm]")} ना.प्र.नं.{" "}
+              {blank("clientCitizenship", "min-w-[28mm]")} श्रीमान्/श्रीमती{" "}
+              {blank("clientName", "min-w-[48mm]")} (ग्राहक) का बिच आपसी सहमतीमा तयार पारिएको
+              हो ।
+            </p>
+
+            <p className="mb-3.5 text-justify">
+              जहाँ , ग्राहकले यस निर्माण कम्पनी मार्फत सेवा लाभ लिन चाहन्छन् र यो निर्माण कम्पनी
+              निर्धारित शर्त तथा बन्देजहरुको पालनामा रहि यस्तो सेवाहरु प्रदान गर्न चाहन्छ ।
+            </p>
+
+            <p className="mb-4 text-justify">
+              सेवा र अन्य शुल्कका सबै कुराहरुमा विचार गरेर दुवै पक्ष निम्नलिखित बुँदाहरुमा सहमत छन्
+            </p>
+
+            <div className="flex flex-col gap-3.5">
+              {clauses
+                .filter((c) => c.page === 2)
+                .map((c) => {
+                  const parts = c.body.split(/(\{\{siteDistrict\}\}|\{\{sitePlace\}\})/g);
+                  return (
+                    <div key={c.id} className="flex flex-col gap-1.5 text-justify">
+                      <h3 className="font-normal">{c.title}</h3>
+                      <p>
+                        {parts.map((part, i) => {
+                          if (part === "{{siteDistrict}}") {
+                            return <span key={i}>{blank("siteDistrict", "min-w-[30mm]")}</span>;
+                          }
+                          if (part === "{{sitePlace}}") {
+                            return <span key={i}>{blank("sitePlace", "min-w-[34mm]")}</span>;
+                          }
+                          return <span key={i}>{part}</span>;
+                        })}
+                      </p>
                     </div>
-                    <div className="flex flex-col gap-6">
-                      <p className="font-bold">द्वितीय पक्षको दस्तखत</p>
-                      <div className="h-14 border-b border-dashed border-neutral-500" />
-                      <p>नाम: {blank("clientName", "min-w-28")}</p>
+                  );
+                })}
+            </div>
+          </article>
+
+          {/* ================= PAGE 3: CONTRACT CLAUSES 8 - 12+ ================= */}
+          <article
+            className={`a4-page mx-auto min-h-[270mm] w-full max-w-[210mm] rounded-2xl border border-neutral-200 bg-white px-7 py-10 text-[13.5px] leading-[1.85] text-[#111111] shadow-sm sm:px-[24mm] sm:py-[24mm] print:border-none ${fontClass}`}
+          >
+            <div className="flex flex-col gap-4">
+              {clauses
+                .filter((c) => c.page === 3)
+                .map((c) => (
+                  <div key={c.id} className="flex flex-col gap-1.5 text-justify">
+                    <h3 className="font-normal">{c.title}</h3>
+                    <p>{c.body}</p>
+                    {c.bullets && (
+                      <ul className="flex flex-col gap-1 pl-10 list-none">
+                        {c.bullets.map((b) => (
+                          <li key={b}>{b}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+            </div>
+
+            {showSignature && (
+              <div className="mt-12 border-t border-neutral-300 pt-6">
+                <p className="mb-8 text-[13px]">
+                  माथि उल्लेखित सम्पूर्ण शर्त तथा बन्देजहरुमा दुवै पक्ष सहमत भई मिति{" "}
+                  {blank("agreementDate", "min-w-[28mm]")} मा हस्ताक्षर गरी यो सम्झौता पत्र
+                  सम्पन्न गरियो ।
+                </p>
+
+                <div className="grid grid-cols-2 gap-10 text-[12.5px]">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="mb-10 font-semibold">निर्माण कम्पनीको तर्फबाट :</div>
+                    <div className="border-t border-dotted border-black pt-1.5">
+                      <div>नाम : <span className="font-medium">{fields.directorName}</span></div>
+                      <div>कम्पनी : <span className="font-medium">{fields.companyName}</span> प्रा.लि.</div>
+                      <div>सम्पर्क नं. : <span>{fields.companyPhone}</span></div>
+                      <div>इमेल : <span>{fields.companyEmail}</span></div>
                     </div>
                   </div>
-                )}
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="mb-10 font-semibold">ग्राहकको तर्फबाट :</div>
+                    <div className="border-t border-dotted border-black pt-1.5">
+                      <div>नाम : <span className="font-medium">{fields.clientName}</span></div>
+                      <div>ना.प्र.नं. : <span>{fields.clientCitizenship}</span></div>
+                      <div>सम्पर्क नं. : <span>{fields.clientPhone}</span></div>
+                      <div>इमेल : <span>{fields.clientEmail}</span></div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            )}
+          </article>
         </div>
       </div>
     </div>

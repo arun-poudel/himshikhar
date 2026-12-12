@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
-import { computeBOQ } from "../src/features/calculator/data.ts";
+import officialPresetsRaw from "../src/data/nepalhomes_construction_data.json";
+import {
+  computeBOQ,
+  computePresetBOQ,
+  normalizePresets,
+  parseQuantity,
+  parseRupees,
+  validatePresetsJson,
+  type OfficialPreset,
+} from "../src/features/calculator/data.ts";
 import { calculateEmi } from "../src/features/tools/EmiCalculator.tsx";
 import { convertLandFromSqft } from "../src/features/tools/LandConverter.tsx";
 import { offlineTransliterate } from "../src/lib/nepali-transliterate.ts";
@@ -94,5 +103,68 @@ describe("Smart Figma-Style Expression & Unit Parser", () => {
     expect(evaluateSmartExpression("20*30 dhur", 0, "kattha")).toBeCloseTo(30, 4);
     expect(evaluateSmartExpression("2 kattha", 0, "dhur")).toBeCloseTo(40, 4);
     expect(evaluateSmartExpression("20/30 dhur", 0, "dhur")).toBeCloseTo(0.6667, 4);
+  });
+});
+
+describe("Official NepalHomes JSON Presets", () => {
+  it("parses rupees, quantities (including lump-sum Whole), and all official presets", () => {
+    expect(parseRupees("Rs. 1,425,000")).toBe(1425000);
+    expect(parseQuantity("Whole")).toEqual({ qty: 1, unit: "Whole" });
+    expect(parseQuantity("10 Tipper")).toEqual({ qty: 10, unit: "Tipper" });
+
+    const presets = normalizePresets(officialPresetsRaw as OfficialPreset[]);
+    expect(presets.length).toBeGreaterThanOrEqual(8);
+    expect(presets[0].id).toBe("p1");
+    expect(presets[0].items).toHaveLength(18);
+  });
+
+  it("computes exact official preset totals with zero rounding drift and handles custom items", () => {
+    const presets = normalizePresets(officialPresetsRaw as OfficialPreset[]);
+    const first = presets[0];
+    const expectedMedium = first.items.reduce(
+      (sum, item) => sum + parseRupees(item.Medium),
+      0,
+    );
+
+    const boq = computePresetBOQ({
+      preset: first,
+      itemQualities: {},
+    });
+    expect(boq.grandTotal).toBe(expectedMedium);
+    expect(boq.rows.some((r) => r.id === "rooftopStairs" && r.nameNp === "छतको सिँढी")).toBe(
+      true,
+    );
+
+    // Custom unknown item fallback
+    const customRes = validatePresetsJson(
+      JSON.stringify([
+        {
+          preset: "Custom 5 Dhur",
+          details: "FLOOR | 1 | BUILTUP AREA | 600 Sq. Ft.",
+          items: [
+            {
+              title: "Solar Heater",
+              quantity: "Whole",
+              Basic: "Rs. 45,000",
+              Medium: "Rs. 60,000",
+              Premium: "Rs. 85,000",
+            },
+          ],
+        },
+      ]),
+    );
+    expect(customRes.ok).toBe(true);
+    if (customRes.ok) {
+      const customBoq = computePresetBOQ({
+        preset: normalizePresets(customRes.presets)[0],
+        itemQualities: {},
+      });
+      expect(customBoq.grandTotal).toBe(60000);
+      expect(customBoq.rows[0].id).toBe("solar-heater");
+      expect(customBoq.rows[0].qty).toBe(1);
+    }
+
+    const bad = validatePresetsJson("{invalid");
+    expect(bad.ok).toBe(false);
   });
 });

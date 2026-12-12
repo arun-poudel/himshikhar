@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
 import {
   Calculator,
   DatabaseBackup,
   Download,
   FileText,
+  RotateCcw,
   Upload,
   Wifi,
   WifiOff,
@@ -12,7 +14,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { exportBackupJson, importBackupJson } from "@/db";
+import officialPresetsRaw from "@/data/nepalhomes_construction_data.json";
+import { db, exportBackupJson, importBackupJson } from "@/db";
+import { PRESETS_SETTING_KEY, validatePresetsJson } from "@/features/calculator/data";
 
 export type AppTab = "calculator" | "agreements" | "tools";
 export type AppLang = "en" | "np";
@@ -37,7 +41,15 @@ export function AppShell({
   );
   const [backupOpen, setBackupOpen] = useState(false);
   const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [presetError, setPresetError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const presetFileInputRef = useRef<HTMLInputElement>(null);
+
+  const customPresetsSetting = useLiveQuery(
+    () => db.settings.get(PRESETS_SETTING_KEY),
+    [],
+  );
+  const hasCustomPresets = Boolean(customPresetsSetting?.value);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -80,6 +92,49 @@ export function AppShell({
     } finally {
       e.target.value = "";
     }
+  };
+
+  const handleDownloadSamplePresets = () => {
+    const raw =
+      customPresetsSetting?.value ?? JSON.stringify(officialPresetsRaw, null, 2);
+    const blob = new Blob([raw], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nepalhomes_construction_data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    setPresetError(null);
+    setBackupStatus("Sample presets file downloaded.");
+  };
+
+  const handleUploadPresets = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPresetError(null);
+    try {
+      const text = await file.text();
+      const validated = validatePresetsJson(text);
+      if (!validated.ok) {
+        setPresetError(validated.error);
+        return;
+      }
+      await db.settings.put({
+        key: PRESETS_SETTING_KEY,
+        value: JSON.stringify(validated.presets, null, 2),
+      });
+      setBackupStatus(`Loaded ${validated.presets.length} custom house presets.`);
+    } catch {
+      setPresetError("Could not read uploaded presets file.");
+    }
+  };
+
+  const handleResetPresets = async () => {
+    setPresetError(null);
+    await db.settings.delete(PRESETS_SETTING_KEY);
+    setBackupStatus("Reverted to official construction presets.");
   };
 
   const navItems: Array<{
@@ -164,6 +219,7 @@ export function AppShell({
               size="icon-sm"
               onClick={() => {
                 setBackupStatus(null);
+                setPresetError(null);
                 setBackupOpen(true);
               }}
               title="Backup & Restore Data"
@@ -246,6 +302,63 @@ export function AppShell({
                 <Upload className="size-4" />
                 Restore from File
               </Button>
+
+              <div className="mt-2 flex flex-col gap-2 border-t pt-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Construction Presets
+                </span>
+                <p className="text-xs text-muted-foreground">
+                  {hasCustomPresets
+                    ? "Using custom uploaded presets."
+                    : "Using official NepalHomes presets."}
+                </p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleDownloadSamplePresets}
+                    className="flex-1"
+                  >
+                    <Download className="size-3.5" />
+                    Download Sample
+                  </Button>
+                  <input
+                    ref={presetFileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={(e) => void handleUploadPresets(e)}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => presetFileInputRef.current?.click()}
+                    className="flex-1"
+                  >
+                    <Upload className="size-3.5" />
+                    Upload Presets
+                  </Button>
+                </div>
+                {hasCustomPresets && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void handleResetPresets()}
+                  >
+                    <RotateCcw className="size-3.5" />
+                    Reset to Official Presets
+                  </Button>
+                )}
+              </div>
+
+              {presetError && (
+                <div className="rounded-xl border border-[#d03238]/30 bg-[#d03238]/10 px-3 py-2 text-xs font-semibold text-[#a72027]">
+                  {presetError}
+                </div>
+              )}
 
               {backupStatus && (
                 <div className="rounded-xl bg-[#e2f6d5] px-3 py-2 text-xs font-semibold text-[#163300]">

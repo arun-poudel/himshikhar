@@ -81,6 +81,40 @@
   }
 }
 
+/* Dotted placeholder span inside agreement documents */
+.doc-blank {
+  display: inline-block;
+  border-bottom: 1.25px dotted #222222;
+  padding: 0 6px;
+  text-align: center;
+  line-height: 1.35;
+  vertical-align: baseline;
+}
+
+.doc-blank.is-empty {
+  color: transparent;
+  user-select: none;
+}
+
+.doc-blank.is-filled {
+  color: #000000;
+  font-weight: 500;
+  border-bottom: 1px dotted #555555;
+}
+
+.cover-blank {
+  display: inline-block;
+  border-bottom: 1.5px dotted #111111;
+  text-align: center;
+  line-height: 1.4;
+  padding: 0 8px;
+}
+
+.cover-blank.is-empty {
+  color: transparent;
+  user-select: none;
+}
+
 /* A4 Print Support for BOQ, Agreements, and Nepali A4 Docs */
 @media print {
   @page {
@@ -91,10 +125,19 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
   .no-print {
     display: none !important;
   }
+  .print-grid-reset {
+    display: block !important;
+  }
   .print-only-container {
+    display: block !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
@@ -104,7 +147,12 @@
   }
   .a4-page {
     box-shadow: none !important;
+    border-radius: 0 !important;
     margin: 0 !important;
+    padding: 8mm 6mm !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
     page-break-after: always;
     break-after: page;
   }

@@ -5,22 +5,29 @@ import type { AppLang } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SmartUnitInput } from "@/components/ui/SmartUnitInput";
+import officialPresetsRaw from "@/data/nepalhomes_construction_data.json";
 import { db, type QualityTier } from "@/db";
 import {
   computeBOQ,
+  computePresetBOQ,
   DHUR_PER_KATTHA,
   formatLakhCrore,
   formatLandText,
   formatRs,
-  HOUSE_PRESETS,
+  getItemMeta,
   MATERIALS,
+  normalizePresets,
+  parseQuantity,
+  PRESETS_SETTING_KEY,
   SQFT_PER_DHUR,
+  validatePresetsJson,
   type BOQRow,
+  type OfficialPreset,
 } from "./data";
 
 export function CalculatorView({ lang }: { lang: AppLang }) {
   const [view, setView] = useState<"presets" | "custom">("presets");
-  const [selectedPresetId, setSelectedPresetId] = useState("p5");
+  const [selectedPresetId, setSelectedPresetId] = useState("p1");
   const [customLand, setCustomLand] = useState({
     kattha: 0,
     dhur: 10,
@@ -39,15 +46,36 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
   const [copied, setCopied] = useState(false);
   const [saveTitle, setSaveTitle] = useState("");
 
+  const customPresetsSetting = useLiveQuery(
+    () => db.settings.get(PRESETS_SETTING_KEY),
+    [],
+  );
+
+  const activePresets = useMemo(() => {
+    if (customPresetsSetting?.value) {
+      const res = validatePresetsJson(customPresetsSetting.value);
+      if (res.ok) return normalizePresets(res.presets);
+    }
+    return normalizePresets(officialPresetsRaw as OfficialPreset[]);
+  }, [customPresetsSetting?.value]);
+
+  const selectedPreset = useMemo(
+    () => activePresets.find((p) => p.id === selectedPresetId) ?? activePresets[0],
+    [activePresets, selectedPresetId],
+  );
+
   const savedEstimates = useLiveQuery(
     () => db.estimates.orderBy("updatedAt").reverse().toArray(),
     [],
   );
 
   const activePlan = useMemo(() => {
-    if (view === "presets") {
-      const p = HOUSE_PRESETS.find((item) => item.id === selectedPresetId) ?? HOUSE_PRESETS[4];
-      return { dhur: p.dhur, floors: p.floors, builtup: p.builtup };
+    if (view === "presets" && selectedPreset) {
+      return {
+        dhur: selectedPreset.dhur,
+        floors: selectedPreset.floors,
+        builtup: selectedPreset.builtup,
+      };
     }
     const totalDhur = Math.max(
       1,
@@ -58,25 +86,38 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
       floors: customLand.floors || 2,
       builtup: Math.max(300, customLand.builtup || 900),
     };
-  }, [view, selectedPresetId, customLand]);
+  }, [view, selectedPreset, customLand]);
 
   const effectiveQualities = useMemo(() => {
     const map: Record<string, QualityTier> = {};
-    for (const mat of MATERIALS) {
-      map[mat.id] = itemQualities[mat.id] ?? globalQuality;
+    if (view === "presets" && selectedPreset) {
+      selectedPreset.items.forEach((item, idx) => {
+        const { unit } = parseQuantity(item.quantity);
+        const meta = getItemMeta(item.title, unit, idx);
+        map[meta.id] = itemQualities[meta.id] ?? globalQuality;
+      });
+    } else {
+      for (const mat of MATERIALS) {
+        map[mat.id] = itemQualities[mat.id] ?? globalQuality;
+      }
     }
     return map;
-  }, [globalQuality, itemQualities]);
+  }, [view, selectedPreset, globalQuality, itemQualities]);
 
-  const boq = useMemo(
-    () =>
-      computeBOQ({
-        ...activePlan,
+  const boq = useMemo(() => {
+    if (view === "presets" && selectedPreset) {
+      return computePresetBOQ({
+        preset: selectedPreset,
         itemQualities: effectiveQualities,
         customRates,
-      }),
-    [activePlan, effectiveQualities, customRates],
-  );
+      });
+    }
+    return computeBOQ({
+      ...activePlan,
+      itemQualities: effectiveQualities,
+      customRates,
+    });
+  }, [view, selectedPreset, activePlan, effectiveQualities, customRates]);
 
   const handleGlobalTier = (tier: QualityTier) => {
     setGlobalQuality(tier);
@@ -248,7 +289,7 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {lang === "np" ? "तयारी घर नमुना (८)" : "House Presets (8)"}
+            {lang === "np" ? `तयारी घर नमुना (${activePresets.length})` : `House Presets (${activePresets.length})`}
           </button>
           <button
             type="button"
@@ -289,8 +330,8 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
       {/* Presets Grid or Custom Inputs */}
       {view === "presets" ? (
         <div className="no-print grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {HOUSE_PRESETS.map((p) => {
-            const active = selectedPresetId === p.id;
+          {activePresets.map((p) => {
+            const active = selectedPreset?.id === p.id;
             return (
               <button
                 key={p.id}
@@ -302,11 +343,14 @@ export function CalculatorView({ lang }: { lang: AppLang }) {
                     : "border-transparent bg-card text-foreground hover:border-border"
                 }`}
               >
-                <span className="font-heading text-base font-extrabold">
-                  {formatLandText(p.dhur, lang)}
+                <span className="font-heading text-sm font-extrabold sm:text-base">
+                  {p.title}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {p.floors} {lang === "np" ? "तल्ला" : "Floors"} • {p.builtup} Sq.Ft
+                  {p.floors} {lang === "np" ? "तल्ला" : "Floors"} • {p.builtup.toLocaleString()} Sq.Ft
+                </span>
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  ≈ {formatLandText(p.dhur, lang)}
                 </span>
               </button>
             );
