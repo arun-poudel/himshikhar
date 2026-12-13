@@ -246,12 +246,97 @@ export const MATERIALS: MaterialItem[] = [
   },
 ];
 
+export interface CustomBOQRowInput {
+  id: string;
+  nameEn: string;
+  nameNp?: string;
+  unitEn: string;
+  unitNp?: string;
+  qty: number;
+  rates: Record<QualityTier, number>;
+  color?: string;
+}
+
 export interface BOQRow extends MaterialItem {
   quality: QualityTier;
   rate: number;
   isCustomRate: boolean;
+  isCustomQty: boolean;
+  isCustomName: boolean;
+  isCustomAdded?: boolean;
   qty: number;
   amount: number;
+}
+
+function appendCustomAndSortRows(
+  baseRows: BOQRow[],
+  params: {
+    itemQualities: Record<string, QualityTier>;
+    customRates?: Record<string, Partial<Record<QualityTier, number>>>;
+    customQuantities?: Record<string, number>;
+    customNames?: Record<string, string>;
+    customUnits?: Record<string, string>;
+    customRows?: CustomBOQRowInput[];
+    rowOrder?: string[];
+  },
+): { rows: BOQRow[]; extraTotal: number } {
+  let extraTotal = 0;
+  const addedRows: BOQRow[] = (params.customRows ?? []).map((item, idx) => {
+    const quality: QualityTier = params.itemQualities[item.id] ?? "medium";
+    const override = params.customRates?.[item.id]?.[quality];
+    const isCustomRate = typeof override === "number" && override > 0;
+    const rate = isCustomRate ? override : item.rates[quality];
+
+    const qtyOverride = params.customQuantities?.[item.id];
+    const isCustomQty =
+      typeof qtyOverride === "number" && Number.isFinite(qtyOverride) && qtyOverride >= 0;
+    const qty = isCustomQty ? qtyOverride : item.qty;
+    const amount = qty * rate;
+
+    const customName = params.customNames?.[item.id]?.trim();
+    const isCustomName = Boolean(customName);
+    const customUnit = params.customUnits?.[item.id]?.trim();
+
+    extraTotal += amount;
+    return {
+      id: item.id,
+      nameEn: customName || item.nameEn,
+      nameNp: customName || item.nameNp || item.nameEn,
+      unitEn: customUnit || item.unitEn,
+      unitNp: customUnit || item.unitNp || item.unitEn,
+      baseQty: item.qty,
+      scaleType: "fixed",
+      roundTo: 1,
+      color: item.color ?? FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length],
+      rates: item.rates,
+      quality,
+      rate,
+      isCustomRate,
+      isCustomQty,
+      isCustomName,
+      isCustomAdded: true,
+      qty,
+      amount,
+    };
+  });
+
+  const combined = [...baseRows, ...addedRows];
+  const order = params.rowOrder;
+  if (!order || order.length === 0) {
+    return { rows: combined, extraTotal };
+  }
+
+  const indexMap = new Map(order.map((id, i) => [id, i]));
+  const sorted = [...combined].sort((a, b) => {
+    const ai = indexMap.get(a.id);
+    const bi = indexMap.get(b.id);
+    if (ai !== undefined && bi !== undefined) return ai - bi;
+    if (ai !== undefined) return -1;
+    if (bi !== undefined) return 1;
+    return 0;
+  });
+
+  return { rows: sorted, extraTotal };
 }
 
 export interface BOQResult {
@@ -268,6 +353,11 @@ export function computeBOQ(params: {
   builtup: number;
   itemQualities: Record<string, QualityTier>;
   customRates?: Record<string, Partial<Record<QualityTier, number>>>;
+  customQuantities?: Record<string, number>;
+  customNames?: Record<string, string>;
+  customUnits?: Record<string, string>;
+  customRows?: CustomBOQRowInput[];
+  rowOrder?: string[];
 }): BOQResult {
   const dhur = Math.max(1, params.dhur || BASELINE_LAND_DHUR);
   const floors = Math.max(0.5, params.floors || 2);
@@ -284,36 +374,60 @@ export function computeBOQ(params: {
     const isCustomRate = typeof override === "number" && override > 0;
     const rate = isCustomRate ? override : mat.rates[quality];
 
+    const qtyOverride = params.customQuantities?.[mat.id];
+    const isCustomQty =
+      typeof qtyOverride === "number" && Number.isFinite(qtyOverride) && qtyOverride >= 0;
+
     let qty = mat.baseQty;
     let amount = 0;
 
     if (mat.scaleType === "area") {
       const rawQty = mat.baseQty * areaFactor;
       qty = Math.max(mat.roundTo, Math.round(rawQty / mat.roundTo) * mat.roundTo);
+      if (isCustomQty) qty = qtyOverride;
       amount = qty * rate;
     } else if (mat.scaleType === "lumpArea") {
       qty = 1;
       amount = Math.round((rate * areaFactor) / 1000) * 1000;
+      if (isCustomQty) {
+        qty = qtyOverride;
+        amount = Math.round(amount * qty);
+      }
     } else if (mat.scaleType === "lumpLand") {
       qty = 1;
       amount = Math.round((rate * landFactor) / 1000) * 1000;
+      if (isCustomQty) {
+        qty = qtyOverride;
+        amount = Math.round(amount * qty);
+      }
     } else {
-      qty = mat.baseQty;
+      qty = isCustomQty ? qtyOverride : mat.baseQty;
       amount = qty * rate;
     }
+
+    const customName = params.customNames?.[mat.id]?.trim();
+    const isCustomName = Boolean(customName);
+    const customUnit = params.customUnits?.[mat.id]?.trim();
 
     grandTotal += amount;
     return {
       ...mat,
+      nameEn: customName || mat.nameEn,
+      nameNp: customName || mat.nameNp,
+      unitEn: customUnit || mat.unitEn,
+      unitNp: customUnit || mat.unitNp,
       quality,
       rate,
       isCustomRate,
+      isCustomQty,
+      isCustomName,
       qty,
       amount,
     };
   });
 
-  return { dhur, floors, builtup, rows, grandTotal };
+  const { rows: finalRows, extraTotal } = appendCustomAndSortRows(rows, params);
+  return { dhur, floors, builtup, rows: finalRows, grandTotal: grandTotal + extraTotal };
 }
 
 export function formatRs(amount: number): string {
@@ -534,11 +648,16 @@ export function computePresetBOQ(params: {
   preset: NormalizedPreset;
   itemQualities: Record<string, QualityTier>;
   customRates?: Record<string, Partial<Record<QualityTier, number>>>;
+  customQuantities?: Record<string, number>;
+  customNames?: Record<string, string>;
+  customUnits?: Record<string, string>;
+  customRows?: CustomBOQRowInput[];
+  rowOrder?: string[];
 }): BOQResult {
   let grandTotal = 0;
 
   const rows: BOQRow[] = params.preset.items.map((item, idx) => {
-    const { qty, unit } = parseQuantity(item.quantity);
+    const { qty: parsedQty, unit } = parseQuantity(item.quantity);
     const meta = getItemMeta(item.title, unit, idx);
     const quality: QualityTier = params.itemQualities[meta.id] ?? "medium";
 
@@ -548,25 +667,35 @@ export function computePresetBOQ(params: {
       premium: parseRupees(item.Premium),
     };
     const defaultRates: Record<QualityTier, number> = {
-      basic: amounts.basic / qty,
-      medium: amounts.medium / qty,
-      premium: amounts.premium / qty,
+      basic: amounts.basic / parsedQty,
+      medium: amounts.medium / parsedQty,
+      premium: amounts.premium / parsedQty,
     };
 
     const override = params.customRates?.[meta.id]?.[quality];
     const isCustomRate = typeof override === "number" && override > 0;
     const rate = isCustomRate ? override : defaultRates[quality];
+
+    const qtyOverride = params.customQuantities?.[meta.id];
+    const isCustomQty =
+      typeof qtyOverride === "number" && Number.isFinite(qtyOverride) && qtyOverride >= 0;
+    const qty = isCustomQty ? qtyOverride : parsedQty;
+
     // Use exact JSON amount directly when unmodified so official totals have zero rounding drift
-    const amount = isCustomRate ? qty * override : amounts[quality];
+    const amount = !isCustomRate && !isCustomQty ? amounts[quality] : qty * rate;
+
+    const customName = params.customNames?.[meta.id]?.trim();
+    const isCustomName = Boolean(customName);
+    const customUnit = params.customUnits?.[meta.id]?.trim();
 
     grandTotal += amount;
     return {
       id: meta.id,
-      nameEn: item.title,
-      nameNp: meta.nameNp,
-      unitEn: unit,
-      unitNp: meta.unitNp,
-      baseQty: qty,
+      nameEn: customName || item.title,
+      nameNp: customName || meta.nameNp,
+      unitEn: customUnit || unit,
+      unitNp: customUnit || meta.unitNp,
+      baseQty: parsedQty,
       scaleType: "fixed",
       roundTo: 1,
       color: meta.color,
@@ -574,16 +703,19 @@ export function computePresetBOQ(params: {
       quality,
       rate,
       isCustomRate,
+      isCustomQty,
+      isCustomName,
       qty,
       amount,
     };
   });
 
+  const { rows: finalRows, extraTotal } = appendCustomAndSortRows(rows, params);
   return {
     dhur: params.preset.dhur,
     floors: params.preset.floors,
     builtup: params.preset.builtup,
-    rows,
-    grandTotal,
+    rows: finalRows,
+    grandTotal: grandTotal + extraTotal,
   };
 }

@@ -6,6 +6,7 @@ export default defineConfig({
     name: "himshikhar",
     compatibilityDate: "2026-12-12",
     entrypoint,
+    domains: ["tools.godana.com.np"],
     assets: {
       notFoundHandling: "single-page-application",
       runWorkerFirst: ["/api/*"],

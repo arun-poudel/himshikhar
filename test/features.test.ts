@@ -27,6 +27,62 @@ describe("Construction BOQ Engine", () => {
     expect(res.grandTotal).toBe(9359000);
     expect(res.rows).toHaveLength(17);
   });
+
+  it("applies customQuantities, customNames, and customUnits in computeBOQ and computePresetBOQ", () => {
+    const customRes = computeBOQ({
+      dhur: 9.5,
+      floors: 2,
+      builtup: 900,
+      itemQualities: {},
+      customQuantities: { sand: 15 },
+      customNames: { upvc_window: "Wooden Window" },
+      customUnits: { sand: "Trip" },
+    });
+    const sandRow = customRes.rows.find((r) => r.id === "sand");
+    expect(sandRow?.qty).toBe(15);
+    expect(sandRow?.isCustomQty).toBe(true);
+    expect(sandRow?.unitEn).toBe("Trip");
+    expect(sandRow?.amount).toBe(15 * 27000);
+
+    const presets = normalizePresets(officialPresetsRaw as OfficialPreset[]);
+    const presetRes = computePresetBOQ({
+      preset: presets[0],
+      itemQualities: {},
+      customQuantities: { sand: 12 },
+      customNames: { sand: "River Sand" },
+    });
+    const presetSand = presetRes.rows.find((r) => r.id === "sand");
+    expect(presetSand?.qty).toBe(12);
+    expect(presetSand?.isCustomQty).toBe(true);
+    expect(presetSand?.nameEn).toBe("River Sand");
+    expect(presetSand?.isCustomName).toBe(true);
+    expect(presetSand?.amount).toBe(12 * (presetSand?.rate ?? 0));
+  });
+
+  it("appends customRows and applies rowOrder sorting in BOQ results", () => {
+    const res = computeBOQ({
+      dhur: 9.5,
+      floors: 2,
+      builtup: 900,
+      itemQualities: {},
+      customRows: [
+        {
+          id: "custom_kitchen",
+          nameEn: "Modular Kitchen",
+          unitEn: "Whole",
+          qty: 1,
+          rates: { basic: 200000, medium: 250000, premium: 350000 },
+        },
+      ],
+      rowOrder: ["custom_kitchen", "rod", "sand"],
+    });
+    expect(res.rows).toHaveLength(18);
+    expect(res.rows[0].id).toBe("custom_kitchen");
+    expect(res.rows[0].isCustomAdded).toBe(true);
+    expect(res.rows[1].id).toBe("rod");
+    expect(res.rows[2].id).toBe("sand");
+    expect(res.grandTotal).toBe(9359000 + 250000);
+  });
 });
 
 describe("Land Unit Converter", () => {

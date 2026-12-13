@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import type { CustomBOQRowInput } from "@/features/calculator/data";
 
 export type QualityTier = "basic" | "medium" | "premium";
 
@@ -16,6 +17,11 @@ export interface SavedEstimate {
   globalQuality: QualityTier;
   itemQualities: Record<string, QualityTier>;
   customRates: Record<string, Partial<Record<QualityTier, number>>>;
+  customQuantities?: Record<string, number>;
+  customNames?: Record<string, string>;
+  customUnits?: Record<string, string>;
+  customRows?: CustomBOQRowInput[];
+  rowOrder?: string[];
   grandTotal: number;
   updatedAt: number;
 }
